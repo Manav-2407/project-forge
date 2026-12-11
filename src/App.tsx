@@ -1,0 +1,149 @@
+import { useMemo, useState } from 'react'
+import {
+  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Blocks, Bot, Box,
+  Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, Command,
+  Compass, Database, FileCode2, FolderKanban, Globe2, Layers3, LayoutDashboard,
+  LifeBuoy, Menu, MessageSquare, MoreHorizontal, Plus, Search, Settings2,
+  ShieldCheck, Sparkles, WandSparkles, X, Zap,
+} from 'lucide-react'
+
+type Section = 'Overview' | 'New project' | 'Templates' | 'Forge AI' | 'Visual editor' | 'Code studio' | 'Backend studio' | 'Live preview' | 'Publish studio' | 'Settings'
+type Mode = 'Easy' | 'Builder' | 'Developer'
+
+const navigation: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
+  { label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' },
+  { label: 'New project', icon: Plus, group: 'WORKSPACE' },
+  { label: 'Templates', icon: Blocks, group: 'WORKSPACE' },
+  { label: 'Forge AI', icon: Bot, group: 'BUILD' },
+  { label: 'Visual editor', icon: Layers3, group: 'BUILD' },
+  { label: 'Code studio', icon: Code2, group: 'BUILD' },
+  { label: 'Backend studio', icon: Database, group: 'BUILD' },
+  { label: 'Live preview', icon: Globe2, group: 'RELEASE' },
+  { label: 'Publish studio', icon: Zap, group: 'RELEASE' },
+  { label: 'Settings', icon: Settings2, group: 'PREFERENCES' },
+]
+
+const starterProjects = [
+  { name: 'Northstar', description: 'Personal finance dashboard', kind: 'Web app', updated: 'Edited recently', initials: 'N', tone: 'violet', progress: 72 },
+  { name: 'Luma Studio', description: 'Creative agency landing page', kind: 'Website', updated: 'Edited recently', initials: 'L', tone: 'blue', progress: 46 },
+]
+
+const templates = [
+  { title: 'SaaS dashboard', detail: 'A polished home for your product', category: 'Web app', icon: LayoutDashboard, color: 'purple' },
+  { title: 'Portfolio site', detail: 'Showcase work with confidence', category: 'Website', icon: Compass, color: 'blue' },
+  { title: 'AI workspace', detail: 'A focused interface for AI tools', category: 'Web app', icon: Sparkles, color: 'pink' },
+  { title: 'Startup landing', detail: 'Explain your product and convert', category: 'Website', icon: Globe2, color: 'green' },
+]
+
+function App() {
+  const [active, setActive] = useState<Section>('Overview')
+  const [mode, setMode] = useState<Mode>('Builder')
+  const [query, setQuery] = useState('')
+  const [showCreate, setShowCreate] = useState(false)
+  const [projectName, setProjectName] = useState('')
+  const [projectIdea, setProjectIdea] = useState('')
+  const [projects, setProjects] = useState(starterProjects)
+  const [mobileNav, setMobileNav] = useState(false)
+  const [prompt, setPrompt] = useState('')
+  const [messages, setMessages] = useState<{ role: 'assistant' | 'user'; text: string }[]>([
+    { role: 'assistant', text: "Welcome to Forge. Tell me what you want to build, who it is for, and what success looks like. I'll help you turn that into a clear plan." },
+  ])
+
+  const filteredProjects = useMemo(() => projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())), [projects, query])
+
+  function createProject() {
+    if (!projectName.trim()) return
+    setProjects(current => [{ name: projectName.trim(), description: projectIdea.trim() || 'A new project, ready to take shape', kind: 'Web app', updated: 'Just created', initials: projectName.trim().charAt(0).toUpperCase(), tone: 'violet', progress: 8 }, ...current])
+    setProjectName('')
+    setProjectIdea('')
+    setShowCreate(false)
+    setActive('Overview')
+  }
+
+  function sendPrompt() {
+    if (!prompt.trim()) return
+    setMessages(current => [...current, { role: 'user', text: prompt.trim() }, { role: 'assistant', text: "I've captured your idea. The guided project-planning experience is part of the next build phase; this prototype doesn't generate or deploy code yet. For now, break the idea into its audience, core problem, and first three features." }])
+    setPrompt('')
+  }
+
+  const grouped = ['WORKSPACE', 'BUILD', 'RELEASE', 'PREFERENCES']
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
+        <div className="brand-row">
+          <div className="brand-mark"><span>F</span></div>
+          <div className="brand-copy"><strong>forge<span>.</span></strong><small>BUILD STUDIO</small></div>
+          <button className="icon-button mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={18} /></button>
+        </div>
+        <button className="workspace-switch">
+          <div className="workspace-avatar">M</div>
+          <span><strong>My workspace</strong><small>Personal plan</small></span>
+          <ChevronDown size={15} />
+        </button>
+        <button className="create-button" onClick={() => setShowCreate(true)}><Plus size={17} /> Create project <span>⌘ K</span></button>
+        <nav className="side-nav">
+          {grouped.map(group => (
+            <div className="nav-group" key={group}>
+              <p className="nav-label">{group}</p>
+              {navigation.filter(item => item.group === group).map(item => {
+                const Icon = item.icon
+                return <button key={item.label} className={`nav-item ${active === item.label ? 'active' : ''}`} onClick={() => { setActive(item.label); setMobileNav(false) }}><Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>{item.label === 'Forge AI' && <span className="nav-spark">✦</span>}</button>
+              })}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="usage-card">
+            <div className="usage-top"><span>Workspace usage</span><span className="usage-dot" /></div>
+            <div className="usage-meter"><span /></div>
+            <p>Prototype workspace <strong>Local</strong></p>
+            <small>No cloud usage or billing is connected.</small>
+          </div>
+          <button className="help-link"><CircleHelp size={16} /> Help centre <ArrowUpRight size={13} /></button>
+          <div className="profile-row"><div className="profile-avatar">M</div><div><strong>Manav</strong><small>Workspace owner</small></div><MoreHorizontal size={18} className="profile-more" /></div>
+        </div>
+      </aside>
+
+      {mobileNav && <button className="mobile-scrim" onClick={() => setMobileNav(false)} aria-label="Close menu" />}
+
+      <main className="main-area">
+        <header className="topbar">
+          <div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={19} /></button><span className="breadcrumb-muted">Workspace</span><ChevronRight size={14} /><strong>{active}</strong></div>
+          <div className="topbar-right"><div className="mode-switch" aria-label="Build mode">{(['Easy', 'Builder', 'Developer'] as Mode[]).map(item => <button key={item} className={mode === item ? 'selected' : ''} onClick={() => setMode(item)}>{item}</button>)}</div><button className="icon-button top-help" aria-label="Help"><LifeBuoy size={17} /></button><div className="top-avatar">M</div></div>
+        </header>
+
+        <div className="content-wrap">
+          {active === 'Overview' && <section className="overview-page">
+            <div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR CREATIVE WORKSPACE</div><h1>Make something<br /><span>remarkable.</span></h1><p className="welcome-sub">Your next great idea starts here. What are we building today?</p></div><div className="hero-orbit" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core"><Command size={31} /></div><span className="orbit-star star-one">✦</span><span className="orbit-star star-two">✧</span><span className="orbit-star star-three">·</span></div></div>
+            <div className="quick-start">
+              <div className="quick-icon"><WandSparkles size={20} /></div>
+              <div className="quick-copy"><strong>Start with an idea</strong><span>Describe what you have in mind. We'll help you shape the plan.</span></div>
+              <button className="primary-button" onClick={() => setActive('Forge AI')}>Open Forge AI <ArrowRight size={16} /></button>
+            </div>
+            <div className="section-heading"><div><h2>Your projects</h2><p>Everything you're working on, in one place.</p></div><button className="text-button" onClick={() => setShowCreate(true)}><Plus size={15} /> New project</button></div>
+            <div className="project-toolbar"><div className="search-box"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a project..." /></div><button className="filter-button">Recently updated <ChevronDown size={14} /></button></div>
+            <div className="project-grid">
+              {filteredProjects.map(project => <button className="project-card" key={project.name} onClick={() => setActive('Visual editor')}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => e.stopPropagation()} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button></div><div className="project-meta"><span><Clock3 size={13} /> {project.updated}</span><span className="progress-label">{project.progress}%</span></div><div className="project-progress"><span style={{ width: `${project.progress}%` }} /></div></div></button>)}
+              <button className="new-project-card" onClick={() => setShowCreate(true)}><span className="new-project-icon"><Plus size={21} /></span><strong>Create a new project</strong><small>Start from an idea or a template</small></button>
+            </div>
+            <div className="bottom-grid"><div className="section-heading compact"><div><h2>Explore the studio</h2><p>Tools to take your idea further.</p></div></div><div className="studio-grid"><button onClick={() => setActive('Templates')}><div className="studio-icon purple"><Blocks size={18} /></div><span><strong>Template library</strong><small>Start with a foundation</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Code studio')}><div className="studio-icon blue"><FileCode2 size={18} /></div><span><strong>Code studio</strong><small>Explore your source files</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Publish studio')}><div className="studio-icon green"><Globe2 size={18} /></div><span><strong>Publish studio</strong><small>Prepare for launch</small></span><ArrowUpRight size={15} /></button></div></div>
+          </section>}
+
+          {active === 'Forge AI' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR BUILD PARTNER</div><h1>Forge <span>AI.</span></h1><p>Think it through. Shape the plan. Build with purpose.</p></div><div className="assistant-layout"><div className="chat-panel"><div className="chat-header"><div className="assistant-avatar"><Sparkles size={18} /></div><div><strong>Forge assistant</strong><small><span className="status-dot" /> Prototype mode</small></div><span className="chat-model">IDEA PARTNER</span></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>{message.role === 'assistant' && <div className="message-avatar"><Sparkles size={14} /></div>}<div className="message-bubble">{message.text}</div></div>)}</div><div className="chat-input-wrap"><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt() } }} placeholder="Describe what you want to create..." rows={2} /><div className="chat-input-bottom"><span>Enter to send · Shift + Enter for a new line</span><button onClick={sendPrompt} disabled={!prompt.trim()} aria-label="Send message"><ArrowUpRight size={17} /></button></div></div><p className="prototype-note"><ShieldCheck size={13} /> This is a local UI prototype. No AI service is connected.</p></div><aside className="plan-panel"><div className="plan-panel-icon"><Activity size={19} /></div><h3>Build with clarity.</h3><p>A strong project begins with a clear problem. Use these prompts to shape your thinking.</p><div className="prompt-suggestions">{['Who is this for, and what do they need?','What is the one thing it must do brilliantly?','What would a useful first version include?'].map(item => <button key={item} onClick={() => setPrompt(item)}>{item}<ArrowUpRight size={14} /></button>)}</div></aside></div></section>}
+
+          {active === 'New project' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> START SOMETHING NEW</div><h1>New <span>project.</span></h1><p>Give your idea a name. The rest can evolve as you build.</p></div><div className="form-card"><label>Project name<input value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="e.g. My next big idea" /></label><label>What are you making?<textarea value={projectIdea} onChange={e => setProjectIdea(e.target.value)} placeholder="A short description of your app or website..." rows={4} /></label><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create workspace <ArrowRight size={16} /></button><p className="prototype-note"><ShieldCheck size={13} /> Creates a local demo project in this browser only.</p></div></section>}
+
+          {active === 'Templates' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> A HEAD START</div><h1>Template <span>library.</span></h1><p>Choose a starting point. Make it your own.</p></div><div className="template-grid">{templates.map(template => { const Icon = template.icon; return <button className="template-card" key={template.title} onClick={() => { setProjectName(template.title); setProjectIdea(template.detail); setShowCreate(true) }}><div className={`template-art ${template.color}`}><Icon size={27} /><div className="template-lines"><i /><i /><i /></div></div><div className="template-info"><span>{template.category}</span><h3>{template.title}</h3><p>{template.detail}</p><div>Use template <ArrowRight size={14} /></div></div></button> })}</div></section>}
+
+          {active !== 'Overview' && active !== 'Forge AI' && active !== 'New project' && active !== 'Templates' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> PROJECT WORKSPACE</div><h1>{active.split(' ')[0]} <span>{active.split(' ').slice(1).join(' ')}.</span></h1><p>{active === 'Visual editor' ? 'Shape layouts and refine the experience.' : active === 'Code studio' ? 'A clear home for your project source.' : active === 'Backend studio' ? 'Plan the services behind your product.' : active === 'Live preview' ? 'Review how your experience comes together.' : active === 'Publish studio' ? 'Get your project ready for the world.' : 'Manage your workspace preferences.'}</p></div><div className="coming-card"><div className="coming-icon"><Box size={24} /></div><span className="coming-tag">FOUNDATION PHASE</span><h2>{active} is being built.</h2><p>This area is part of the Forge roadmap. We're building the foundations first, so each tool works reliably rather than just looking finished.</p><div className="coming-checks"><span><Check size={14} /> Workspace shell</span><span><Check size={14} /> Navigation and modes</span><span><Clock3 size={14} /> Functional tools in progress</span></div><button className="secondary-button" onClick={() => setActive('Overview')}>Back to overview <ArrowRight size={15} /></button></div></section>}
+        </div>
+        <footer className="footer"><span>FORGE <b>●</b> EARLY FOUNDATION</span><span>From imagination to implementation.</span><a href="https://github.com/Manav-2407/project-forge" target="_blank" rel="noreferrer">Open source workspace <ArrowUpRight size={12} /></a></footer>
+      </main>
+
+      {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setShowCreate(false) }}><div className="create-modal"><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button className="icon-button" onClick={() => setShowCreate(false)} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" onKeyDown={e => { if (e.key === 'Enter') createProject() }} /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button className="secondary-button" onClick={() => setShowCreate(false)}>Cancel</button><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Demo only — saved in this page's state, not in the cloud.</p></div></div>}
+    </div>
+  )
+}
+
+export default App
