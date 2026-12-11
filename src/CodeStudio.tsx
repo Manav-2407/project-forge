@@ -1,0 +1,202 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Download, FileCode2, FilePlus2, FileText, Folder, Save, Trash2 } from 'lucide-react'
+
+type ProjectFiles = Record<string, string>
+
+const starterFiles: ProjectFiles = {
+  'src/pages/HomePage.tsx': `export default function HomePage() {
+  return (
+    <main className="home-page">
+      <p className="eyebrow">YOUR NEXT CHAPTER</p>
+      <h1>Build something <span>meaningful.</span></h1>
+      <p>Start with a clear idea. Improve it one useful step at a time.</p>
+      <button type="button">Get started</button>
+    </main>
+  )
+}
+`,
+  'src/styles.css': `.home-page {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1rem;
+  padding: 3rem;
+  background: #0b0d14;
+  color: #f4f2ff;
+}
+
+.home-page h1 {
+  max-width: 12ch;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1;
+}
+
+.home-page h1 span {
+  color: #a78bfa;
+}
+`,
+  'package.json': `{
+  "name": "my-forge-project",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  }
+}
+`,
+  'README.md': `# My Forge Project
+
+Created in Project Forge.
+
+## Getting started
+
+Describe your project, edit the source files, and export your work when you're ready.
+`,
+}
+
+function readSavedFiles(): ProjectFiles {
+  try {
+    const saved = localStorage.getItem('forge-code-files-v1')
+    if (!saved) return starterFiles
+    const parsed: unknown = JSON.parse(saved)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const entries = Object.entries(parsed as Record<string, unknown>)
+        .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+      if (entries.length) return Object.fromEntries(entries)
+    }
+  } catch {
+    // Fall back to the starter workspace if saved data cannot be read.
+  }
+  return starterFiles
+}
+
+function downloadText(filename: string, content: string, mimeType = 'text/plain') {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename.split('/').pop() || 'forge-file.txt'
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
+function languageFor(path: string) {
+  const extension = path.split('.').pop()?.toLowerCase()
+  const labels: Record<string, string> = {
+    tsx: 'TypeScript React', ts: 'TypeScript', jsx: 'JavaScript React',
+    js: 'JavaScript', css: 'CSS', html: 'HTML', json: 'JSON', md: 'Markdown',
+  }
+  return labels[extension || ''] || 'Plain text'
+}
+
+export default function CodeStudio() {
+  const [files, setFiles] = useState<ProjectFiles>(readSavedFiles)
+  const [activeFile, setActiveFile] = useState('src/pages/HomePage.tsx')
+  const [newPath, setNewPath] = useState('')
+  const [showNewFile, setShowNewFile] = useState(false)
+  const [notice, setNotice] = useState('All changes are saved locally in this browser.')
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('forge-code-files-v1', JSON.stringify(files))
+      setNotice('Saved locally')
+    } catch {
+      setNotice('Browser storage is unavailable — export your work to keep a copy.')
+    }
+  }, [files])
+
+  useEffect(() => {
+    if (!files[activeFile]) setActiveFile(Object.keys(files)[0] || '')
+  }, [files, activeFile])
+
+  const paths = useMemo(() => Object.keys(files).sort((a, b) => a.localeCompare(b)), [files])
+  const content = files[activeFile] ?? ''
+  const lineCount = content ? content.split('\n').length : 1
+
+  function addFile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const path = newPath.trim().replace(/^\/+/, '')
+    if (!path || files[path]) return
+    setFiles(current => ({ ...current, [path]: '' }))
+    setActiveFile(path)
+    setNewPath('')
+    setShowNewFile(false)
+  }
+
+  function deleteActiveFile() {
+    if (!activeFile || paths.length <= 1) return
+    const remaining = { ...files }
+    delete remaining[activeFile]
+    setFiles(remaining)
+    setActiveFile(Object.keys(remaining)[0] || '')
+  }
+
+  function exportProject() {
+    downloadText('forge-project-export.json', JSON.stringify({
+      format: 'project-forge-file-export',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      files,
+    }, null, 2), 'application/json')
+  }
+
+  return (
+    <div className="code-studio">
+      <div className="code-toolbar">
+        <div className="code-toolbar-status"><span className="status-dot" /> Local workspace <span className="code-status-divider">/</span> {notice}</div>
+        <div className="code-toolbar-actions">
+          <button className="secondary-button" onClick={() => setShowNewFile(value => !value)}><FilePlus2 size={14} /> New file</button>
+          <button className="primary-button" onClick={exportProject}><Download size={14} /> Export project</button>
+        </div>
+      </div>
+      {showNewFile && <form className="new-file-form" onSubmit={addFile}>
+        <label htmlFor="new-forge-file">File path</label>
+        <input id="new-forge-file" value={newPath} onChange={event => setNewPath(event.target.value)} placeholder="e.g. src/components/Header.tsx" autoFocus />
+        <button className="primary-button" type="submit" disabled={!newPath.trim() || Boolean(files[newPath.trim()])}>Add file</button>
+        <button className="secondary-button" type="button" onClick={() => { setShowNewFile(false); setNewPath('') }}>Cancel</button>
+      </form>}
+      <div className="code-workspace">
+        <aside className="file-explorer">
+          <div className="file-explorer-heading"><Folder size={14} /> EXPLORER <span>{paths.length} FILES</span></div>
+          <div className="file-list">
+            {paths.map(path => {
+              const filename = path.split('/').pop() || path
+              const isFolder = path.includes('/')
+              return <button key={path} className={`file-row ${activeFile === path ? 'selected' : ''}`} onClick={() => setActiveFile(path)} title={path}>
+                {isFolder ? <FileCode2 size={14} /> : <FileText size={14} />}
+                <span>{filename}</span>
+              </button>
+            })}
+          </div>
+          <div className="file-explorer-foot">Changes stay on this device.</div>
+        </aside>
+        <section className="editor-pane">
+          <div className="editor-tab"><FileCode2 size={14} /><span>{activeFile || 'No file selected'}</span><span className="editor-tab-lang">{languageFor(activeFile)}</span></div>
+          <div className="editor-meta"><span>{languageFor(activeFile)}</span><span>{lineCount} lines</span></div>
+          <textarea
+            className="code-textarea"
+            aria-label={`Edit ${activeFile}`}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            value={content}
+            onChange={event => setFiles(current => ({ ...current, [activeFile]: event.target.value }))}
+            placeholder="Start writing your code..."
+          />
+          <div className="editor-footer"><span><Save size={13} /> {notice}</span><span>UTF-8 <i /> LF</span></div>
+        </section>
+      </div>
+      <div className="code-bottom-actions">
+        <p><strong>Prototype editor:</strong> edits persist in this browser only. It does not yet compile or run your project.</p>
+        <div>
+          <button className="secondary-button" onClick={() => downloadText(activeFile || 'forge-file.txt', content)} disabled={!activeFile}><Download size={13} /> Download file</button>
+          <button className="danger-button" onClick={deleteActiveFile} disabled={!activeFile || paths.length <= 1}><Trash2 size={13} /> Delete file</button>
+        </div>
+      </div>
+    </div>
+  )
+}
