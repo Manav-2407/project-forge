@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Blocks, Bot, Box,
+  Activity, ArrowRight, ArrowUpRight, Blocks, Bot, Box,
   Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, Command,
-  Compass, Database, FileCode2, FolderKanban, Globe2, Layers3, LayoutDashboard,
-  LifeBuoy, Menu, MessageSquare, MoreHorizontal, Plus, Search, Settings2,
+  Compass, Database, FileCode2, Globe2, Layers3, LayoutDashboard,
+  LifeBuoy, Menu, MoreHorizontal, Plus, Search, Settings2,
   ShieldCheck, Sparkles, WandSparkles, X, Zap,
 } from 'lucide-react'
 
