@@ -1,0 +1,49 @@
+# Project Forge
+
+**From imagination to implementation.**
+
+Project Forge is an AI-assisted platform for creating websites and applications, designed to make the path from an idea to a working product clearer for beginners and more capable for developers.
+
+## Product direction
+
+- **Easy mode** — guided steps and plain-language explanations.
+- **Builder mode** — visual editing, reusable components and responsive layouts.
+- **Developer mode** — source files, code tools, Git integration and export.
+- **Workspace** — organise projects, templates, previews and publishing settings.
+- **Trust by design** — transparent limits, clear ownership, safe credential handling and no surprise charges.
+
+## Current implementation
+
+The frontend currently includes a responsive workspace, project creation, browser-local project persistence, and an editable multi-file Code Studio with local autosave and file/project export.
+
+This remains a prototype. AI generation, cloud sync, authentication, compilation, backend provisioning and production publishing are not connected yet. The interface must not imply otherwise.
+
+## Planned stack
+
+- React + TypeScript + Vite
+- CSS-based design system
+- Supabase for backend capabilities when explicitly configured
+- Cloudflare Pages or another static host for the frontend
+
+## Local development
+
+Requires Node.js 22 or a compatible supported version.
+
+```bash
+npm install
+npm run dev
+```
+
+Code Studio stores edits in the current browser's local storage. Use its export controls to keep a portable copy; local changes do not sync between devices.
+
+## Principles
+
+1. Users should understand what the platform is doing.
+2. Source code and project exports should remain accessible.
+3. Free-tier limits must be visible before users hit them.
+4. Recovery and access to existing work must never be paywalled.
+5. Security and reliability are core product features, not add-ons.
+
+## License
+
+No open-source licence has been selected yet. Until one is added, standard copyright applies.
