@@ -72,7 +72,7 @@ function App() {
         .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null && !Array.isArray(item))
         .map((project, index) => {
           const name = typeof project.name === 'string' ? project.name.slice(0, 120) : 'Untitled project'
-          const fallbackId = `legacy-${index}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+          const fallbackId = `legacy-${index}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`.slice(0, 100)
           return {
             id: typeof project.id === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(project.id) ? project.id : fallbackId,
             name,
