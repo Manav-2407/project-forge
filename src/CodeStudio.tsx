@@ -4,6 +4,25 @@ import { Download, FileCode2, FilePlus2, FileText, Folder, Save, Trash2 } from '
 type ProjectFiles = Record<string, string>
 
 const starterFiles: ProjectFiles = {
+  'index.html': `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Forge Project</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="home-page">
+      <p class="eyebrow">YOUR NEXT CHAPTER</p>
+      <h1>Build something <span>meaningful.</span></h1>
+      <p>Start with a clear idea. Improve it one useful step at a time.</p>
+      <a class="start-link" href="#features">Explore the project</a>
+    </main>
+  </body>
+</html>
+`,
+
   'src/pages/HomePage.tsx': `export default function HomePage() {
   return (
     <main className="home-page">
@@ -56,9 +75,9 @@ Describe your project, edit the source files, and export your work when you're r
 `,
 }
 
-function readSavedFiles(): ProjectFiles {
+function readSavedFiles(projectId: string): ProjectFiles {
   try {
-    const saved = localStorage.getItem('forge-code-files-v1')
+    const saved = localStorage.getItem(`forge-project-files-v1:${projectId}`)
     if (!saved) return starterFiles
     const parsed: unknown = JSON.parse(saved)
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -93,21 +112,26 @@ function languageFor(path: string) {
   return labels[extension || ''] || 'Plain text'
 }
 
-export default function CodeStudio() {
-  const [files, setFiles] = useState<ProjectFiles>(readSavedFiles)
+export default function CodeStudio({ projectId, projectName }: { projectId: string; projectName: string }) {
+  const [files, setFiles] = useState<ProjectFiles>(() => readSavedFiles(projectId))
   const [activeFile, setActiveFile] = useState('src/pages/HomePage.tsx')
   const [newPath, setNewPath] = useState('')
   const [showNewFile, setShowNewFile] = useState(false)
   const [notice, setNotice] = useState('All changes are saved locally in this browser.')
 
   useEffect(() => {
+    setFiles(readSavedFiles(projectId))
+    setActiveFile('index.html')
+  }, [projectId])
+
+  useEffect(() => {
     try {
-      localStorage.setItem('forge-code-files-v1', JSON.stringify(files))
+      localStorage.setItem(`forge-project-files-v1:${projectId}`, JSON.stringify(files))
       setNotice('Saved locally')
     } catch {
       setNotice('Browser storage is unavailable — export your work to keep a copy.')
     }
-  }, [files])
+  }, [files, projectId])
 
   useEffect(() => {
     if (!files[activeFile]) setActiveFile(Object.keys(files)[0] || '')
@@ -138,6 +162,8 @@ export default function CodeStudio() {
   function exportProject() {
     downloadText('forge-project-export.json', JSON.stringify({
       format: 'project-forge-file-export',
+      projectId,
+      projectName,
       version: 1,
       exportedAt: new Date().toISOString(),
       files,
@@ -147,7 +173,7 @@ export default function CodeStudio() {
   return (
     <div className="code-studio">
       <div className="code-toolbar">
-        <div className="code-toolbar-status"><span className="status-dot" /> Local workspace <span className="code-status-divider">/</span> {notice}</div>
+        <div className="code-toolbar-status"><span className="status-dot" /> {projectName} <span className="code-status-divider">/</span> Local workspace <span className="code-status-divider">/</span> {notice}</div>
         <div className="code-toolbar-actions">
           <button className="secondary-button" onClick={() => setShowNewFile(value => !value)}><FilePlus2 size={14} /> New file</button>
           <button className="primary-button" onClick={exportProject}><Download size={14} /> Export project</button>
