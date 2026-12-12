@@ -161,3 +161,21 @@ test('exports a standalone website with its local CSS and JavaScript bundled', a
   expect(html).toContain('window.exportedApp = true')
   expect(html).not.toContain('src="app.js"')
 })
+
+test('compiles the starter TSX source and exports transpiled JavaScript', async ({ page }) => {
+  await createProject(page, 'E2E Compiler')
+  await page.getByRole('button', { name: 'Code studio', exact: true }).click()
+  await page.getByRole('button', { name: 'Compile project', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Compilation successful')
+  await expect(page.getByRole('status')).toContainText('src/pages/HomePage.tsx')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export build', exact: true }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('e2e-compiler-build.json')
+  const path = await download.path()
+  const fs = await import('node:fs/promises')
+  const build = JSON.parse(await fs.readFile(path!, 'utf8'))
+  expect(build.format).toBe('project-forge-transpiled-build')
+  expect(build.outputs.some((file: { path: string }) => file.path === 'src/pages/HomePage.js')).toBe(true)
+  expect(build.outputs.find((file: { path: string }) => file.path === 'src/pages/HomePage.js').content).toContain('react/jsx-runtime')
+})
