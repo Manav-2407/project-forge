@@ -23,19 +23,14 @@ function readProjectFiles(projectId: string): ProjectFiles {
 function makePreviewDocument(files: ProjectFiles) {
   const html = files['index.html']
   if (!html?.trim()) {
-    return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#0c1018;color:#e8eaf2;font:16px system-ui;display:grid;place-items:center;min-height:100vh"><main style="max-width:520px;padding:32px;text-align:center"><h1 style="color:#b7a1ff">No index.html found</h1><p>Create an <code>index.html</code> file in Code Studio to see your project here.</p></main></body></html>`
+    return '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#0c1018;color:#e8eaf2;font:16px system-ui;display:grid;place-items:center;min-height:100vh"><main style="max-width:520px;padding:32px;text-align:center"><h1 style="color:#b7a1ff">No index.html found</h1><p>Create an <code>index.html</code> file in Code Studio to see your project here.</p></main></body></html>'
   }
 
   const styles = files['styles.css'] || files['src/styles.css'] || ''
-  const styleTag = styles ? `<style>\n${styles.replace(/<\\/style/gi, '<\\\\/style')}\n</style>` : ''
-  const htmlWithoutExternalStyle = styles
-    ? html.replace(/<link\\b[^>]*href=["'](?:\\.\\/)?(?:src\\/)?styles\\.css["'][^>]*>/gi, '')
-    : html
-
-  if (/<\\/head>/i.test(htmlWithoutExternalStyle)) {
-    return htmlWithoutExternalStyle.replace(/<\\/head>/i, `${styleTag}\n</head>`)
-  }
-  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styleTag}</head><body>${htmlWithoutExternalStyle}</body></html>`
+  const styleTag = styles ? '<style>\n' + styles.replace(/<\/style/gi, '<\\/style') + '\n</style>' : ''
+  const htmlWithoutExternalStyle = styles ? html.replace(/<link\b[^>]*href=["'](?:\.\/)?(?:src\/)?styles\.css["'][^>]*>/gi, '') : html
+  if (/<\/head>/i.test(htmlWithoutExternalStyle)) return htmlWithoutExternalStyle.replace(/<\/head>/i, styleTag + '\n</head>')
+  return '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + styleTag + '</head><body>' + htmlWithoutExternalStyle + '</body></html>'
 }
 
 export default function ProjectPreview({ projectId, projectName }: { projectId: string; projectName: string }) {
