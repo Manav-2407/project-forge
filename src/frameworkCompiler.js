@@ -33,6 +33,32 @@ export function compileFrameworkFiles(files) {
     return { ok: false, compilerVersion: ts.version, outputs: [], diagnostics: [{ file: 'Project', line: 0, code: 'SIZE_LIMIT', message: 'Source files exceed the 2 MB compilation limit.' }] }
   }
 
+  const outputOwners = new Map()
+  const collisions = new Set()
+  for (const [file] of sources) {
+    const target = outputPath(file).toLowerCase()
+    const previous = outputOwners.get(target)
+    if (previous) {
+      collisions.add(file)
+      collisions.add(previous)
+    } else {
+      outputOwners.set(target, file)
+    }
+  }
+  if (collisions.size) {
+    return {
+      ok: false,
+      compilerVersion: ts.version,
+      outputs: [],
+      diagnostics: [...collisions].sort().map(file => ({
+        file,
+        line: 0,
+        code: 'OUTPUT_COLLISION',
+        message: `Multiple source files would produce the same JavaScript output path: ${outputPath(file)}.`,
+      })),
+    }
+  }
+
   const outputs = []
   const diagnostics = []
   for (const [file, source] of sources) {
