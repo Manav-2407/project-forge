@@ -29,7 +29,7 @@ function makePreviewDocument(files: ProjectFiles) {
   const styles = files['styles.css'] || files['src/styles.css'] || ''
   const styleTag = styles ? `<style>\n${styles.replace(/<\/style/gi, '<\\/style')}\n</style>` : ''
   if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, `${styleTag}\n</head>`)
-  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styleTag}</head><body>${html}</body></html>`
+  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styleTag}</head><body>${htmlWithoutExternalStyle}</body></html>`
 }
 
 export default function ProjectPreview({ projectId, projectName }: { projectId: string; projectName: string }) {
