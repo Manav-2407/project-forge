@@ -10,6 +10,7 @@ test('accepts normal project file paths', () => {
 
 test('rejects empty paths', () => {
   assert.match(validateProjectPath(''), /Enter a file path/)
+  assert.match(validateProjectPath('   '), /Enter a file path/)
 })
 
 test('rejects paths that are too long', () => {
@@ -27,6 +28,7 @@ test('rejects traversal and empty path segments', () => {
   assert.match(validateProjectPath('src//page.tsx'), /relative path/)
   assert.match(validateProjectPath('/absolute/file.txt'), /leading or trailing slash/)
   assert.match(validateProjectPath('folder/file.txt/'), /leading or trailing slash/)
+  assert.match(validateProjectPath('C:/Users/example/file.txt'), /drive letter/)
 })
 
 test('rejects reserved object property names', () => {
