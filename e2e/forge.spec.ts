@@ -106,3 +106,17 @@ test('exports and restores a complete workspace backup in the browser', async ({
   await expect(page.locator('.project-context-select')).toContainText('Northstar')
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').some((project: { name: string }) => project.name === 'Temporary Project'))).toBe(false)
 })
+
+test('rejects an invalid workspace backup without changing existing projects', async ({ page }) => {
+  await page.goto('/')
+  page.on('dialog', dialog => dialog.accept())
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.locator('.settings-import input').setInputFiles({
+    name: 'invalid-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ format: 'not-a-forge-backup', version: 99, projects: [], storage: {} })),
+  })
+  await expect(page.locator('.project-context-select')).toContainText('Northstar')
+  await expect(page.locator('.project-context-select')).toContainText('Luma Studio')
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').length)).toBe(2)
+})
