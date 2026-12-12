@@ -1,24 +1,5 @@
-import * as tsModule from 'typescript'
-
-function resolveTypeScriptApi(root) {
-  const seen = new Set()
-  function visit(candidate, depth) {
-    if (!candidate || (typeof candidate !== 'object' && typeof candidate !== 'function') || seen.has(candidate) || depth > 4) return null
-    seen.add(candidate)
-    if (typeof candidate.transpileModule === 'function' && typeof candidate.flattenDiagnosticMessageText === 'function') return candidate
-    for (const key of Object.keys(candidate)) {
-      let value
-      try { value = candidate[key] } catch { continue }
-      const found = visit(value, depth + 1)
-      if (found) return found
-    }
-    return null
-  }
-  return visit(root, 0)
-}
-
-const ts = resolveTypeScriptApi(tsModule)
-if (!ts) throw new Error('The TypeScript compiler API could not be loaded in this environment.')
+import tsModule from 'typescript'
+const ts = tsModule.default ?? tsModule
 
 const MAX_FILES = 100
 const MAX_SOURCE_BYTES = 2 * 1024 * 1024
