@@ -53,7 +53,7 @@ const templates = [
 
 function App() {
   const [active, setActive] = useState<Section>('Overview')
-  const [mode, setMode] = useState<Mode>('Builder')
+  const [mode, setMode] = useState<Mode>(() => { const saved = localStorage.getItem('forge-mode-v1'); return saved === 'Easy' || saved === 'Developer' || saved === 'Builder' ? saved : 'Builder' })
   const [query, setQuery] = useState('')
   const [sortOrder, setSortOrder] = useState<'recent' | 'name' | 'progress'>('recent')
   const [showCreate, setShowCreate] = useState(false)
@@ -92,6 +92,8 @@ function App() {
   const [messages, setMessages] = useState<{ role: 'assistant' | 'user'; text: string }[]>([
     { role: 'assistant', text: "Welcome to Forge. Tell me what you want to build, who it is for, and what success looks like. I'll help you turn that into a clear plan." },
   ])
+
+  useEffect(() => { localStorage.setItem('forge-mode-v1', mode) }, [mode])
 
   useEffect(() => {
     try {
@@ -289,7 +291,7 @@ function App() {
           {grouped.map(group => (
             <div className="nav-group" key={group}>
               <p className="nav-label">{group}</p>
-              {navigation.filter(item => item.group === group).map(item => {
+              {navigation.filter(item => item.group === group && (mode === 'Developer' || (mode === 'Builder' && item.label !== 'Backend studio') || (mode === 'Easy' && item.label !== 'Code studio' && item.label !== 'Backend studio'))).map(item => {
                 const Icon = item.icon
                 return <button key={item.label} className={`nav-item ${active === item.label ? 'active' : ''}`} onClick={() => { setActive(item.label); setMobileNav(false) }}><Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>{item.label === 'Forge AI' && <span className="nav-spark">✦</span>}</button>
               })}
@@ -313,7 +315,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={19} /></button><span className="breadcrumb-muted">Workspace</span><ChevronRight size={14} /><strong>{active}</strong><select className="project-context-select" aria-label="Current project" value={selectedProjectId} onChange={event => setSelectedProjectId(event.target.value)}>{projects.length ? projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>) : <option value="">No projects</option>}</select></div>
-          <div className="topbar-right"><div className="mode-switch" aria-label="Build mode">{(['Easy', 'Builder', 'Developer'] as Mode[]).map(item => <button key={item} className={mode === item ? 'selected' : ''} onClick={() => setMode(item)}>{item}</button>)}</div><button className="icon-button top-help" aria-label="Help"><LifeBuoy size={17} /></button><div className="top-avatar">M</div></div>
+          <div className="topbar-right"><div className="mode-switch" aria-label="Build mode">{(['Easy', 'Builder', 'Developer'] as Mode[]).map(item => <button key={item} className={mode === item ? 'selected' : ''} onClick={() => { setMode(item); if ((item === 'Easy' && (active === 'Code studio' || active === 'Backend studio')) || (item === 'Builder' && active === 'Backend studio')) setActive('Overview') }}>{item}</button>)}</div><button className="icon-button top-help" aria-label="Help"><LifeBuoy size={17} /></button><div className="top-avatar">M</div></div>
         </header>
 
         <div className="content-wrap">
