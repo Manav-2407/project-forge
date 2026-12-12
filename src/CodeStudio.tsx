@@ -176,7 +176,7 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   }, [files, projectId])
 
   useEffect(() => {
-    if (!files[activeFile]) setActiveFile(Object.keys(files)[0] || '')
+    if (!Object.prototype.hasOwnProperty.call(files, activeFile)) setActiveFile(Object.keys(files)[0] || '')
   }, [files, activeFile])
 
   const paths = useMemo(() => Object.keys(files).sort((a, b) => a.localeCompare(b)), [files])
