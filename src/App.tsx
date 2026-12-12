@@ -55,6 +55,7 @@ function App() {
   const [active, setActive] = useState<Section>('Overview')
   const [mode, setMode] = useState<Mode>('Builder')
   const [query, setQuery] = useState('')
+  const [sortOrder, setSortOrder] = useState<'recent' | 'name' | 'progress'>('recent')
   const [showCreate, setShowCreate] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState('')
   const [projectMenuId, setProjectMenuId] = useState<string | null>(null)
@@ -100,7 +101,7 @@ function App() {
     }
   }, [projects])
 
-  const filteredProjects = useMemo(() => projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())), [projects, query])
+  const filteredProjects = useMemo(() => { const filtered = projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())); if (sortOrder === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name)); if (sortOrder === 'progress') filtered.sort((a, b) => b.progress - a.progress); return filtered }, [projects, query, sortOrder])
 
   function templateFiles(title: string) {
     const isPortfolio = title.toLowerCase().includes('portfolio')
@@ -324,7 +325,7 @@ function App() {
               <button className="primary-button" onClick={() => setActive('Forge AI')}>Open Forge AI <ArrowRight size={16} /></button>
             </div>
             <div className="section-heading"><div><h2>Your projects</h2><p>Everything you're working on, in one place.</p></div><button className="text-button" onClick={() => setShowCreate(true)}><Plus size={15} /> New project</button></div>
-            <div className="project-toolbar"><div className="search-box"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a project..." /></div><button className="filter-button">Recently updated <ChevronDown size={14} /></button></div>
+            <div className="project-toolbar"><div className="search-box"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a project..." /></div><select className="filter-button" aria-label="Sort projects" value={sortOrder} onChange={event => setSortOrder(event.target.value as 'recent' | 'name' | 'progress')}><option value="recent">Recently updated</option><option value="name">Name A–Z</option><option value="progress">Progress</option></select></div>
             <div className="project-grid">
               {filteredProjects.map(project => <div className="project-card" key={project.id} role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedProjectId(project.id); setActive('Visual editor') } }} onClick={() => { setSelectedProjectId(project.id); setActive('Code studio') }}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => { e.stopPropagation(); setProjectMenuId(current => current === project.id ? null : project.id) }} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button>{projectMenuId === project.id && <div className="project-action-menu" onClick={event => event.stopPropagation()}><button onClick={() => { const nextName = window.prompt('Rename project', project.name); if (nextName?.trim()) setProjects(current => current.map(item => item.id === project.id ? { ...item, name: nextName.trim(), initials: nextName.trim().charAt(0).toUpperCase() } : item)); setProjectMenuId(null) }}>Rename project</button><button className="delete-action" onClick={() => { if (window.confirm(`Delete ${project.name} and its local files from this browser?`)) { setProjects(current => current.filter(item => item.id !== project.id)); try { localStorage.removeItem(`forge-project-files-v1:${project.id}`); localStorage.removeItem(`forge-visual-settings-v1:${project.id}`); localStorage.removeItem(`forge-schema-v1:${project.id}`); localStorage.removeItem(`forge-publish-checks-v1:${project.id}`); localStorage.removeItem(`forge-project-plan-v1:${project.id}`) } catch { /* Continue removing the project from the workspace. */ } if (selectedProjectId === project.id) setSelectedProjectId(projects.find(item => item.id !== project.id)?.id || ''); } setProjectMenuId(null) }}>Delete project</button></div>}</div><div className="project-meta"><span><Clock3 size={13} /> {project.updated}</span><span className="progress-label">{project.progress}%</span></div><div className="project-progress"><span style={{ width: `${project.progress}%` }} /></div></div></div>)}
               <button className="new-project-card" onClick={() => setShowCreate(true)}><span className="new-project-icon"><Plus size={21} /></span><strong>Create a new project</strong><small>Start from an idea or a template</small></button>
