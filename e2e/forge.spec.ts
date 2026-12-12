@@ -26,7 +26,7 @@ test('creates a project, saves a visual edit and renders it in preview', async (
 
 test('imports a project only after saving a recovery checkpoint', async ({ page }) => {
   await createProject(page, 'E2E Import')
-  await page.getByRole('button', { name: 'Code studio' }).click()
+  await page.getByRole('button', { name: 'Code studio', exact: true }).click()
   page.on('dialog', dialog => dialog.accept())
 
   const projectExport = {
