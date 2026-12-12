@@ -110,17 +110,18 @@ function App() {
     const subtitle = isPortfolio ? 'Selected projects, thoughtful process, and the details behind each result.' : isDashboard ? 'See what matters, understand your progress, and decide what comes next.' : isAi ? 'Bring your tools, ideas and workflows together in one focused workspace.' : 'Everything you need to get started, thoughtfully organised in one place.'
     const accent = isPortfolio ? '#60a5fa' : isDashboard ? '#a78bfa' : isAi ? '#5eead4' : '#a78bfa'
     const background = '#0b0d14'
+    const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;')
     const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="${subtitle}" />
-  <title>${title}</title>
+  <title>${safeTitle}</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav class="nav"><a class="brand" href="#">${title}</a><a href="#about">About</a><a href="#work">Explore</a></nav>
+  <nav class="nav"><a class="brand" href="#">${safeTitle}</a><a href="#about">About</a><a href="#work">Explore</a></nav>
   <main class="hero">
     <span class="eyebrow">MADE WITH PROJECT FORGE</span>
     <h1>${heading}</h1>
