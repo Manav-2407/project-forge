@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { validateWorkspaceBackup } from './workspaceSafety.js'
 import CodeStudio from './CodeStudio'
 import ProjectPreview from './ProjectPreview'
 import VisualEditor from './VisualEditor'
@@ -178,35 +179,39 @@ function App() {
 
   async function importWorkspace(file: File) {
     try {
+      if (file.size > 15 * 1024 * 1024) throw new Error('This backup file is too large to import (maximum 15 MB).')
       const parsed: unknown = JSON.parse(await file.text())
-      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid backup file.')
-      const backup = parsed as { format?: string; projects?: unknown; storage?: unknown }
-      if (backup.format !== 'project-forge-workspace-backup' || !Array.isArray(backup.projects) || !backup.storage || typeof backup.storage !== 'object' || Array.isArray(backup.storage)) {
-        throw new Error('This file is not a valid Forge workspace backup.')
-      }
-      const importedProjects: Project[] = backup.projects
-        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
-        .filter(item => typeof item.id === 'string' && typeof item.name === 'string')
-        .map(item => ({
-          id: item.id as string,
-          name: item.name as string,
-          description: typeof item.description === 'string' ? item.description : '',
-          kind: typeof item.kind === 'string' ? item.kind : 'Web app',
-          updated: typeof item.updated === 'string' ? item.updated : 'Restored backup',
-          initials: typeof item.initials === 'string' ? item.initials : (item.name as string).charAt(0).toUpperCase(),
-          tone: typeof item.tone === 'string' ? item.tone : 'violet',
-          progress: typeof item.progress === 'number' ? Math.max(0, Math.min(100, item.progress)) : 0,
-        }))
-      if (!importedProjects.length && backup.projects.length) throw new Error('No valid projects were found in this backup.')
+      const validation = validateWorkspaceBackup(parsed)
+      if (!validation.ok) throw new Error(validation.error)
       if (!window.confirm('Restore this backup? Existing Forge projects and local settings in this browser will be replaced.')) return
-      for (const key of Object.keys(localStorage)) if (key.startsWith('forge-')) localStorage.removeItem(key)
-      for (const [key, value] of Object.entries(backup.storage as Record<string, unknown>)) {
-        if (key.startsWith('forge-') && typeof value === 'string') localStorage.setItem(key, value)
+
+      const previousStorage = Object.fromEntries(
+        Object.keys(localStorage)
+          .filter(key => key.startsWith('forge-'))
+          .flatMap(key => {
+            const value = localStorage.getItem(key)
+            return value === null ? [] : [[key, value]]
+          }),
+      )
+      try {
+        for (const [key, value] of Object.entries(validation.storage)) localStorage.setItem(key, value)
+        for (const key of Object.keys(previousStorage)) {
+          if (!Object.prototype.hasOwnProperty.call(validation.storage, key)) localStorage.removeItem(key)
+        }
+      } catch {
+        try {
+          for (const key of Object.keys(localStorage)) if (key.startsWith('forge-')) localStorage.removeItem(key)
+          for (const [key, value] of Object.entries(previousStorage)) localStorage.setItem(key, value)
+        } catch {
+          // The browser may be out of storage; preserve the original failure message below.
+        }
+        throw new Error('The backup could not fit in this browser’s storage. Your previous workspace has been restored where possible.')
       }
-      localStorage.setItem('forge-projects-v1', JSON.stringify(importedProjects))
+
+      const importedProjects: Project[] = validation.projects
       setProjects(importedProjects)
-      const restoredMode = (backup.storage as Record<string, unknown>)['forge-mode-v1']
-      if (restoredMode === 'Easy' || restoredMode === 'Builder' || restoredMode === 'Developer') setMode(restoredMode)
+      const restoredMode = validation.storage['forge-mode-v1']
+      setMode(restoredMode === 'Easy' || restoredMode === 'Builder' || restoredMode === 'Developer' ? restoredMode : 'Builder')
       setSelectedProjectId(importedProjects[0]?.id || '')
       setActive('Overview')
       window.alert('Workspace backup restored.')
