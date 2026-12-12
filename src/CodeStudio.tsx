@@ -127,7 +127,7 @@ function downloadText(filename: string, content: string, mimeType = 'text/plain'
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()
-  URL.revokeObjectURL(url)
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 function languageFor(path: string) {
@@ -245,7 +245,13 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
         createdAt: new Date().toISOString(),
         files: { ...files },
       }
-      setCheckpoints(current => [safetySnapshot, ...current].slice(0, 15))
+      const nextCheckpoints = [safetySnapshot, ...checkpoints].slice(0, 15)
+      try {
+        localStorage.setItem(`forge-history-v1:${projectId}`, JSON.stringify(nextCheckpoints))
+      } catch {
+        throw new Error('Forge could not save a recovery checkpoint. Free some browser storage before importing this project.')
+      }
+      setCheckpoints(nextCheckpoints)
       setFiles(validation.files)
       setActiveFile(validation.files['index.html'] ? 'index.html' : Object.keys(validation.files)[0] || '')
       setNotice('Project files imported. A safety checkpoint was saved.')
