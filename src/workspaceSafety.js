@@ -1,3 +1,6 @@
+import { validateProjectPath } from './projectSafety.js'
+import { validateSchemaDraft } from './schemaSafety.js'
+
 const MAX_PROJECTS = 100
 const MAX_STORAGE_CHARS = 10 * 1024 * 1024
 const PROJECT_STORAGE_PREFIXES = [
@@ -9,6 +12,69 @@ const PROJECT_STORAGE_PREFIXES = [
   'forge-history-v1:',
 ]
 const GLOBAL_STORAGE_KEYS = new Set(['forge-mode-v1', 'forge-projects-v1', 'forge-code-files-v1'])
+
+function validateFileMap(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return 'A project file collection is invalid.'
+  const entries = Object.entries(value)
+  if (entries.length > 500) return 'A project contains too many files (maximum 500).'
+  const seen = new Set()
+  let total = 0
+  for (const [path, content] of entries) {
+    const pathError = validateProjectPath(path)
+    if (pathError) return 'A project contains an unsafe file path: ' + pathError
+    if (seen.has(path.toLowerCase())) return 'A project contains duplicate file paths.'
+    seen.add(path.toLowerCase())
+    if (typeof content !== 'string') return 'Project file contents must be text.'
+    if (content.length > 2 * 1024 * 1024) return 'A project file is too large (maximum 2 MB per file).'
+    total += path.length + content.length
+    if (total > 8 * 1024 * 1024) return 'A project file collection is too large (maximum 8 MB).'
+  }
+  return null
+}
+
+function validateStructuredEntry(key, value) {
+  if (key.startsWith('forge-project-files-v1:') || key === 'forge-code-files-v1') {
+    const error = validateFileMap(value)
+    return error ? { error } : { value }
+  }
+  if (key.startsWith('forge-history-v1:')) {
+    if (!Array.isArray(value) || value.length > 15) return { error: 'Project history must contain at most 15 checkpoints.' }
+    for (const checkpoint of value) {
+      if (!checkpoint || typeof checkpoint !== 'object' || Array.isArray(checkpoint) || typeof checkpoint.id !== 'string' || typeof checkpoint.label !== 'string' || typeof checkpoint.createdAt !== 'string') return { error: 'A project checkpoint is invalid.' }
+      const error = validateFileMap(checkpoint.files)
+      if (error) return { error: 'A checkpoint contains invalid files: ' + error }
+    }
+    return { value }
+  }
+  if (key.startsWith('forge-schema-v1:')) {
+    const result = validateSchemaDraft(value)
+    return result.ok ? { value: result.tables } : { error: result.error }
+  }
+  if (key.startsWith('forge-publish-checks-v1:')) {
+    if (!Array.isArray(value) || value.length !== 6 || value.some(item => typeof item !== 'boolean')) return { error: 'The publishing checklist data is invalid.' }
+    return { value }
+  }
+  if (key.startsWith('forge-visual-settings-v1:')) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { error: 'The visual editor settings are invalid.' }
+    const allowed = {
+      title: item => typeof item === 'string' && item.length <= 100,
+      subtitle: item => typeof item === 'string' && item.length <= 240,
+      button: item => typeof item === 'string' && item.length <= 32,
+      background: item => ['#0b0d14', '#071824', '#0c1a15', '#f5f6fb'].includes(item),
+      accent: item => ['#a78bfa', '#5dd6d0', '#8dd7a7', '#6553d8'].includes(item),
+      alignment: item => item === 'left' || item === 'center',
+    }
+    for (const [field, item] of Object.entries(value)) {
+      if (!allowed[field] || !allowed[field](item)) return { error: 'The visual editor backup contains an unsupported setting.' }
+    }
+    return { value }
+  }
+  if (key.startsWith('forge-project-plan-v1:')) {
+    if (value.length > 500000) return { error: 'A project plan is too large to restore.' }
+    return { value }
+  }
+  return { value }
+}
 
 /**
  * Validate and normalise an imported workspace backup without changing storage.
@@ -64,7 +130,18 @@ export function validateWorkspaceBackup(input) {
       return { ok: false, error: 'The saved build mode is invalid.' }
     }
     if (prefix && !key.startsWith('forge-project-plan-v1:')) {
-      try { JSON.parse(value) } catch { return { ok: false, error: 'A project data entry contains invalid JSON.' } }
+      let parsed
+      try { parsed = JSON.parse(value) } catch { return { ok: false, error: 'A project data entry contains invalid JSON.' } }
+      const checked = validateStructuredEntry(key, parsed)
+      if (checked.error) return { ok: false, error: checked.error }
+      if (checked.value !== parsed) value = JSON.stringify(checked.value)
+    }
+    if (key === 'forge-code-files-v1') {
+      let parsed
+      try { parsed = JSON.parse(value) } catch { return { ok: false, error: 'Legacy project files contain invalid JSON.' } }
+      const checked = validateStructuredEntry(key, parsed)
+      if (checked.error) return { ok: false, error: checked.error }
+      value = JSON.stringify(checked.value)
     }
     totalChars += key.length + value.length
     if (totalChars > MAX_STORAGE_CHARS) return { ok: false, error: 'This backup is too large to restore safely (maximum 10 MB of stored text).' }
