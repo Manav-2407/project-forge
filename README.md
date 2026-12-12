@@ -36,6 +36,10 @@ npm run dev
 
 Code Studio stores edits in the current browser's local storage. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
 
+See [deployment notes](docs/DEPLOYMENT.md) for what the current static export includes and what it does not.
+
+See [architecture notes](docs/ARCHITECTURE.md) for the local storage model and security boundaries.
+
 ## Principles
 
 1. Users should understand what the platform is doing.
