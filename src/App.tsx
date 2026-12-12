@@ -97,6 +97,18 @@ function App() {
   useEffect(() => { try { localStorage.setItem('forge-mode-v1', mode) } catch { /* Mode remains available for this session. */ } }, [mode])
 
   useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSelectedTemplate('')
+        setShowCreate(true)
+      }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [])
+
+  useEffect(() => {
     try {
       localStorage.setItem('forge-projects-v1', JSON.stringify(projects))
     } catch {
@@ -313,8 +325,8 @@ function App() {
             <p>Prototype workspace <strong>Local</strong></p>
             <small>No cloud usage or billing is connected.</small>
           </div>
-          <button className="help-link"><CircleHelp size={16} /> Help centre <ArrowUpRight size={13} /></button>
-          <div className="profile-row"><div className="profile-avatar">M</div><div><strong>Manav</strong><small>Workspace owner</small></div><MoreHorizontal size={18} className="profile-more" /></div>
+          <a className="help-link" href="https://github.com/Manav-2407/project-forge/blob/main/README.md" target="_blank" rel="noreferrer"><CircleHelp size={16} /> Help & documentation <ArrowUpRight size={13} /></a>
+          <div className="profile-row"><div className="profile-avatar">M</div><div><strong>Manav</strong><small>Workspace owner</small></div></div>
         </div>
       </aside>
 
@@ -323,7 +335,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={19} /></button><span className="breadcrumb-muted">Workspace</span><ChevronRight size={14} /><strong>{active}</strong><select className="project-context-select" aria-label="Current project" value={selectedProjectId} onChange={event => setSelectedProjectId(event.target.value)}>{projects.length ? projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>) : <option value="">No projects</option>}</select></div>
-          <div className="topbar-right"><div className="mode-switch" aria-label="Build mode">{(['Easy', 'Builder', 'Developer'] as Mode[]).map(item => <button key={item} className={mode === item ? 'selected' : ''} onClick={() => { setMode(item); if ((item === 'Easy' && (active === 'Code studio' || active === 'Backend studio')) || (item === 'Builder' && active === 'Backend studio')) setActive('Overview') }}>{item}</button>)}</div><button className="icon-button top-help" aria-label="Help"><LifeBuoy size={17} /></button><div className="top-avatar">M</div></div>
+          <div className="topbar-right"><div className="mode-switch" aria-label="Build mode">{(['Easy', 'Builder', 'Developer'] as Mode[]).map(item => <button key={item} className={mode === item ? 'selected' : ''} onClick={() => { setMode(item); if ((item === 'Easy' && (active === 'Code studio' || active === 'Backend studio')) || (item === 'Builder' && active === 'Backend studio')) setActive('Overview') }}>{item}</button>)}</div><a className="icon-button top-help" aria-label="Help and documentation" href="https://github.com/Manav-2407/project-forge/blob/main/README.md" target="_blank" rel="noreferrer"><LifeBuoy size={17} /></a><div className="top-avatar">M</div></div>
         </header>
 
         <div className="content-wrap">
