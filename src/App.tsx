@@ -211,7 +211,7 @@ function App() {
   function sendPrompt() {
     const idea = prompt.trim()
     if (!idea) return
-    const audienceMatch = idea.match(/\\bfor\\s+([^,.!?]+)/i)
+    const audienceMatch = idea.match(/\bfor\s+([^,.!?]+)/i)
     const audience = audienceMatch?.[1]?.trim() || 'the people who experience this problem'
     const lower = idea.toLowerCase()
     const productType = lower.includes('website') ? 'Website' : lower.includes('mobile') ? 'Mobile app' : 'Web application'
@@ -252,7 +252,7 @@ function App() {
       '- Which features can wait until after the first useful release?',
       '',
       '> This starter brief was generated locally from your prompt. It is not an AI model response and has not been sent to an external service.'
-    ].join('\\n')
+    ].join('\n')
     setMessages(current => [...current, { role: 'user', text: idea }, { role: 'assistant', text: plan }])
     try {
       localStorage.setItem(`forge-project-plan-v1:${selectedProjectId}`, plan)
