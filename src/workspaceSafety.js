@@ -201,3 +201,9 @@ export function validateProjectFileExport(input) {
   if (Object.keys(payload.files).length < 1) return { ok: false, error: 'This project export contains no files.' }
   return { ok: true, files: payload.files }
 }
+
+/** Validate a raw project file map loaded from local storage or an import. */
+export function validateProjectFiles(input) {
+  const error = validateFileMap(input)
+  return error ? { ok: false, error } : { ok: true, files: input }
+}
