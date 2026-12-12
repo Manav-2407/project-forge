@@ -32,12 +32,14 @@ Requires Node.js 22 or a compatible supported version.
 ```bash
 npm install
 npm test
+npx playwright install chromium
+npm run test:e2e
 npm run typecheck
 npm run build
 npm run dev
 ```
 
-Code Studio stores edits in the current browser's local storage. New file paths are checked for unsafe segments, duplicate names and portability issues. Imported backups validate project files, editor settings, schema drafts, release checklists and checkpoints before restoration. Backend Studio validates table/column names and PostgreSQL types before allowing SQL export. Run `npm test` to execute the built-in safety checks; GitHub Actions runs these checks alongside TypeScript validation and the production build. Checkpoints keep up to 15 local snapshots per project and create a safety snapshot before a restore. Workspace restore validates project IDs, storage keys, structured data and size before writing, and attempts to roll back if browser storage rejects the import. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
+Code Studio stores edits in the current browser's local storage. New file paths are checked for unsafe segments, duplicate names and portability issues. Imported backups validate project files, editor settings, schema drafts, release checklists and checkpoints before restoration. Backend Studio validates table/column names and PostgreSQL types before allowing SQL export. Run `npm test` to execute the built-in safety checks; GitHub Actions runs these checks alongside TypeScript validation, the production build and Chromium browser smoke tests. The browser tests cover project creation, visual editing and preview, safe project import with recovery, keyboard shortcuts and unsafe-path rejection. Checkpoints keep up to 15 local snapshots per project and create a safety snapshot before a restore. Workspace restore validates project IDs, storage keys, structured data and size before writing, and attempts to roll back if browser storage rejects the import. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
 
 See [deployment notes](docs/DEPLOYMENT.md) for what the current static export includes and what it does not.
 
