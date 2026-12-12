@@ -169,8 +169,8 @@ test('compiles the starter TSX source and exports transpiled JavaScript', async 
   await page.getByLabel('File path').fill('src/pages/HomePage.tsx')
   await page.getByRole('button', { name: 'Add file', exact: true }).click()
   await page.getByLabel('Edit src/pages/HomePage.tsx').fill("export default function HomePage() { return <main><h1>Forge compiler test</h1></main> }")
-  await page.getByRole('button', { name: 'Compile project', exact: true }).click()
-  await expect(page.getByRole('status')).toContainText('Compilation successful')
+  await page.getByRole('button', { name: 'Transpile source', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Transpilation successful')
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export build', exact: true }).click()
   const download = await downloadPromise
