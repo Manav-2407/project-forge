@@ -114,12 +114,13 @@ function App() {
     const accent = isPortfolio ? '#60a5fa' : isDashboard ? '#a78bfa' : isAi ? '#5eead4' : '#a78bfa'
     const background = '#0b0d14'
     const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;')
+    const safeSubtitle = subtitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;')
     const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="${subtitle}" />
+  <meta name="description" content="${safeSubtitle}" />
   <title>${safeTitle}</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -128,7 +129,7 @@ function App() {
   <main class="hero">
     <span class="eyebrow">MADE WITH PROJECT FORGE</span>
     <h1>${heading}</h1>
-    <p>${subtitle}</p>
+    <p>${safeSubtitle}</p>
     <a class="cta" href="#work">Get started <span>↗</span></a>
   </main>
   <section id="work" class="features"><article><b>01</b><h2>Start with clarity</h2><p>Focus on the problem and the people you want to help.</p></article><article><b>02</b><h2>Build with purpose</h2><p>Turn the important parts into a simple, useful experience.</p></article><article><b>03</b><h2>Keep improving</h2><p>Learn from feedback and make each iteration better.</p></article></section>
