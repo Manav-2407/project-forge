@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-Code Studio stores edits in the current browser's local storage. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
+Code Studio stores edits in the current browser's local storage. New file paths are checked for unsafe segments, duplicate names and portability issues. Checkpoints keep up to 15 local snapshots per project and create a safety snapshot before a restore. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
 
 See [deployment notes](docs/DEPLOYMENT.md) for what the current static export includes and what it does not.
 
