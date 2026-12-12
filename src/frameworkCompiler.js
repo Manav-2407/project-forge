@@ -1,4 +1,4 @@
-import * as ts from 'typescript'
+import ts from 'typescript'
 
 const MAX_FILES = 100
 const MAX_SOURCE_BYTES = 2 * 1024 * 1024
