@@ -29,9 +29,9 @@ From imagination to implementation. Help people turn an idea into an app or webs
 
 ## Delivery phases
 ### Phase 1 — Foundation
-Responsive workspace shell, design system, navigation, project model, local prototype state and documentation.
+Responsive workspace shell, design system, navigation, project model, browser-local project persistence and documentation. **Prototype foundation is in place.**
 ### Phase 2 — Real project workflow
-Persistent project storage, file tree, code editing, import/export, preview/build pipeline and tests.
+Per-project browser-local file storage, editable file explorer, local autosave, file/project export, isolated HTML/CSS preview and automated typecheck/build workflow. **Initial local workflow is implemented; cloud persistence, framework compilation and deeper tests remain.**
 ### Phase 3 — Intelligence
 AI planning and generation with explicit provider configuration, project context, debugging and explainability.
 ### Phase 4 — Backend and release
@@ -40,4 +40,4 @@ Secure backend provisioning, authentication, deployments, custom domains, monito
 Teams, permissions, reusable components, templates and a carefully governed marketplace.
 
 ## Current implementation boundary
-The first frontend commit is a prototype. It stores demo project state in React memory only. It does not yet provide account login, cloud persistence, AI generation, a code compiler, backend provisioning or production deployment.
+The current frontend is a local-first prototype. Projects and source files are stored in the current browser; each project has a separate file workspace. The preview renders HTML and CSS in an isolated iframe. It does not yet provide account login, cross-device cloud sync, AI generation, React/TypeScript compilation, backend provisioning or production deployment.
