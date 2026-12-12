@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { validateProjectPath } from './projectSafety.js'
 import { Download, FileCode2, FilePlus2, FileText, Folder, History, RotateCcw, Save, Trash2 } from 'lucide-react'
 
 type ProjectFiles = Record<string, string>
@@ -15,16 +16,6 @@ function readCheckpoints(projectId: string): Checkpoint[] {
       return [{ id: item.id, label: item.label.slice(0, 60), createdAt: item.createdAt, files }]
     }).slice(0, 15)
   } catch { return [] }
-}
-
-function validateProjectPath(path: string): string | null {
-  if (!path) return 'Enter a file path.'
-  if (path.length > 180) return 'File paths must be 180 characters or fewer.'
-  if (/[\\\u0000-\u001f]/.test(path)) return 'Use forward slashes and avoid control characters.'
-  const segments = path.split('/')
-  if (segments.some(segment => !segment || segment === '.' || segment === '..')) return 'Use a valid relative path without empty, . or .. segments.'
-  if (segments.some(segment => ['__proto__', 'prototype', 'constructor'].includes(segment.toLowerCase()))) return 'That file path is reserved.'
-  return null
 }
 
 const starterFiles: ProjectFiles = {
