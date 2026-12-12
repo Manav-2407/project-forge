@@ -14,3 +14,8 @@ export type WorkspaceBackupResult =
   | { ok: false; error: string }
 
 export function validateWorkspaceBackup(input: unknown): WorkspaceBackupResult
+
+export function replaceWorkspaceStorage(
+  storageApi: Storage,
+  nextStorage: Record<string, string>,
+): { ok: boolean }
