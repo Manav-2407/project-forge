@@ -14,9 +14,9 @@ Project Forge is an AI-assisted platform for creating websites and applications,
 
 ## Current implementation
 
-The frontend currently includes a responsive workspace, project creation, browser-local project persistence, separate per-project file workspaces, an editable multi-file Code Studio with local autosave and file/project export, and an isolated HTML/CSS preview.
+The frontend currently includes a responsive workspace, project creation, browser-local project persistence, separate per-project file workspaces, an editable multi-file Code Studio with local autosave and file/project export, an isolated HTML/CSS preview, a visual page editor, a local PostgreSQL schema designer with SQL export, and a static-site release checklist with standalone HTML export.
 
-This remains a prototype. AI generation, cloud sync, authentication, React/TypeScript compilation, backend provisioning and production publishing are not connected yet. The interface must not imply otherwise.
+This remains a prototype. AI generation, cloud sync, authentication, React/TypeScript compilation, live backend provisioning, cloud hosting and one-click production publishing are not connected yet. The interface must not imply otherwise.
 
 ## Planned stack
 
