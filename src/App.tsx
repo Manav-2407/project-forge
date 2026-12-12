@@ -142,10 +142,30 @@ function App() {
   }
 
   function createProject() {
-    if (!projectName.trim()) return
+    const name = projectName.trim()
+    if (!name) return
     const id = crypto.randomUUID()
-    try { localStorage.setItem(`forge-project-files-v1:${id}`, JSON.stringify(templateFiles(selectedTemplate || projectName.trim(), projectIdea.trim()))) } catch { /* The workspace still opens if browser storage is unavailable. */ }
-    setProjects(current => [{ id, name: projectName.trim(), description: projectIdea.trim() || 'A new project, ready to take shape', kind: 'Web app', updated: 'Just created', initials: projectName.trim().charAt(0).toUpperCase(), tone: 'violet', progress: 8 }, ...current])
+    const filesKey = `forge-project-files-v1:${id}`
+    const newProject: Project = {
+      id,
+      name,
+      description: projectIdea.trim() || 'A new project, ready to take shape',
+      kind: 'Web app',
+      updated: 'Just created',
+      initials: name.charAt(0).toUpperCase(),
+      tone: 'violet',
+      progress: 8,
+    }
+    const nextProjects = [newProject, ...projects]
+    try {
+      localStorage.setItem(filesKey, JSON.stringify(templateFiles(selectedTemplate || name, projectIdea.trim())))
+      localStorage.setItem('forge-projects-v1', JSON.stringify(nextProjects))
+    } catch {
+      try { localStorage.removeItem(filesKey) } catch { /* Preserve the original save failure. */ }
+      window.alert('Forge could not save this project in this browser. Your storage may be full or disabled. Free some browser storage and try again.')
+      return
+    }
+    setProjects(nextProjects)
     setSelectedProjectId(id)
     setProjectName('')
     setProjectIdea('')
