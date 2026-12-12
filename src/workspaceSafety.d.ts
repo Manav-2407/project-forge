@@ -19,3 +19,8 @@ export function replaceWorkspaceStorage(
   storageApi: Storage,
   nextStorage: Record<string, string>,
 ): { ok: boolean }
+
+export type ProjectFileExportResult =
+  | { ok: true; files: Record<string, string> }
+  | { ok: false; error: string }
+export function validateProjectFileExport(input: unknown): ProjectFileExportResult
