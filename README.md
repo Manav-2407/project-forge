@@ -31,10 +31,13 @@ Requires Node.js 22 or a compatible supported version.
 
 ```bash
 npm install
+npm test
+npm run typecheck
+npm run build
 npm run dev
 ```
 
-Code Studio stores edits in the current browser's local storage. New file paths are checked for unsafe segments, duplicate names and portability issues. Checkpoints keep up to 15 local snapshots per project and create a safety snapshot before a restore. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
+Code Studio stores edits in the current browser's local storage. New file paths are checked for unsafe segments, duplicate names and portability issues. Run `npm test` to execute the built-in safety checks; GitHub Actions runs these checks alongside TypeScript validation and the production build. Checkpoints keep up to 15 local snapshots per project and create a safety snapshot before a restore. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
 
 See [deployment notes](docs/DEPLOYMENT.md) for what the current static export includes and what it does not.
 
