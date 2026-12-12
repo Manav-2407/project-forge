@@ -33,9 +33,9 @@ Responsive workspace shell, design system, navigation, project model, browser-lo
 ### Phase 2 — Real project workflow
 Per-project browser-local file storage, editable file explorer, local autosave, file/project export, isolated HTML/CSS preview and automated typecheck/build workflow. **Initial local workflow is implemented; cloud persistence, framework compilation and deeper tests remain.**
 ### Phase 3 — Intelligence
-AI planning and generation with explicit provider configuration, project context, debugging and explainability.
+AI planning and generation with explicit provider configuration, project context, debugging and explainability. The current AI screen is a clearly labelled non-connected prototype.
 ### Phase 4 — Backend and release
-Secure backend provisioning, authentication, deployments, custom domains, monitoring and rollback.
+A local schema designer and SQL export plus static HTML export and release checklist are implemented. Secure backend provisioning, authentication, hosted deployments, custom domains, monitoring and rollback remain planned.
 ### Phase 5 — Collaboration and ecosystem
 Teams, permissions, reusable components, templates and a carefully governed marketplace.
 
