@@ -196,6 +196,21 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
 
   function deleteActiveFile() {
     if (!activeFile || paths.length <= 1) return
+    if (!window.confirm(`Delete ${activeFile}? Forge will save a recovery checkpoint first.`)) return
+    const safetySnapshot: Checkpoint = {
+      id: crypto.randomUUID(),
+      label: `Before deleting ${activeFile}`.slice(0, 60),
+      createdAt: new Date().toISOString(),
+      files: { ...files },
+    }
+    const nextCheckpoints = [safetySnapshot, ...checkpoints].slice(0, 15)
+    try {
+      localStorage.setItem(`forge-history-v1:${projectId}`, JSON.stringify(nextCheckpoints))
+    } catch {
+      setNotice('Could not save a recovery checkpoint. File deletion was cancelled.')
+      return
+    }
+    setCheckpoints(nextCheckpoints)
     const remaining = { ...files }
     delete remaining[activeFile]
     setFiles(remaining)
@@ -214,7 +229,14 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   function restoreCheckpoint(checkpoint: Checkpoint) {
     if (!window.confirm(`Restore “${checkpoint.label}”? Forge will first save your current files as a safety checkpoint.`)) return
     const safetySnapshot: Checkpoint = { id: crypto.randomUUID(), label: `Before restore — ${checkpoint.label}`.slice(0, 60), createdAt: new Date().toISOString(), files: { ...files } }
-    setCheckpoints(current => [safetySnapshot, ...current].slice(0, 15))
+    const nextCheckpoints = [safetySnapshot, ...checkpoints].slice(0, 15)
+    try {
+      localStorage.setItem(`forge-history-v1:${projectId}`, JSON.stringify(nextCheckpoints))
+    } catch {
+      setNotice('Could not save a recovery checkpoint. Restore was cancelled.')
+      return
+    }
+    setCheckpoints(nextCheckpoints)
     const restored = Object.fromEntries(Object.entries(checkpoint.files).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
     setFiles(restored)
     setActiveFile(restored['index.html'] ? 'index.html' : Object.keys(restored)[0] || '')
