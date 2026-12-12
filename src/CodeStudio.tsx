@@ -182,7 +182,7 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
 
   function addFile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const path = newPath.trim().replace(/^\/+/, '')
+    const path = newPath.trim()
     const pathError = validateProjectPath(path)
     if (pathError) { setNotice(pathError); return }
     if (Object.prototype.hasOwnProperty.call(files, path)) { setNotice('A file already exists at that path.'); return }
