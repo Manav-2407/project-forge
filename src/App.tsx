@@ -138,7 +138,7 @@ function App() {
   function createProject() {
     if (!projectName.trim()) return
     const id = crypto.randomUUID()
-    try { localStorage.setItem(`forge-project-files-v1:${id}`, JSON.stringify(selectedTemplate ? templateFiles(selectedTemplate) : templateFiles('Starter website'))) } catch { /* The workspace still opens if browser storage is unavailable. */ }
+    try { localStorage.setItem(`forge-project-files-v1:${id}`, JSON.stringify(templateFiles(selectedTemplate || projectName.trim()))) } catch { /* The workspace still opens if browser storage is unavailable. */ }
     setProjects(current => [{ id, name: projectName.trim(), description: projectIdea.trim() || 'A new project, ready to take shape', kind: 'Web app', updated: 'Just created', initials: projectName.trim().charAt(0).toUpperCase(), tone: 'violet', progress: 8 }, ...current])
     setSelectedProjectId(id)
     setProjectName('')
