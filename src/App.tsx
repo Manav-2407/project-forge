@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import CodeStudio from './CodeStudio'
+import ProjectPreview from './ProjectPreview'
 import {
   Activity, ArrowRight, ArrowUpRight, Blocks, Bot, Box,
   Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, Command,
@@ -25,8 +26,8 @@ const navigation: { label: Section; icon: typeof LayoutDashboard; group: string 
 ]
 
 const starterProjects = [
-  { name: 'Northstar', description: 'Personal finance dashboard', kind: 'Web app', updated: 'Edited recently', initials: 'N', tone: 'violet', progress: 72 },
-  { name: 'Luma Studio', description: 'Creative agency landing page', kind: 'Website', updated: 'Edited recently', initials: 'L', tone: 'blue', progress: 46 },
+  { id: 'northstar', name: 'Northstar', description: 'Personal finance dashboard', kind: 'Web app', updated: 'Edited recently', initials: 'N', tone: 'violet', progress: 72 },
+  { id: 'luma-studio', name: 'Luma Studio', description: 'Creative agency landing page', kind: 'Website', updated: 'Edited recently', initials: 'L', tone: 'blue', progress: 46 },
 ]
 
 const templates = [
@@ -46,11 +47,15 @@ function App() {
   const [projects, setProjects] = useState(() => {
     try {
       const saved = localStorage.getItem('forge-projects-v1')
-      return saved ? JSON.parse(saved) : starterProjects
+      return saved ? (JSON.parse(saved) as Record<string, unknown>[]).map((project, index) => ({
+        ...project,
+        id: typeof project.id === 'string' ? project.id : `legacy-${index}-${String(project.name || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+      })) : starterProjects
     } catch {
       return starterProjects
     }
   })
+  const [selectedProjectId, setSelectedProjectId] = useState('northstar')
   const [mobileNav, setMobileNav] = useState(false)
   const [prompt, setPrompt] = useState('')
   const [messages, setMessages] = useState<{ role: 'assistant' | 'user'; text: string }[]>([
@@ -69,11 +74,13 @@ function App() {
 
   function createProject() {
     if (!projectName.trim()) return
-    setProjects(current => [{ name: projectName.trim(), description: projectIdea.trim() || 'A new project, ready to take shape', kind: 'Web app', updated: 'Just created', initials: projectName.trim().charAt(0).toUpperCase(), tone: 'violet', progress: 8 }, ...current])
+    const id = crypto.randomUUID()
+    setProjects(current => [{ id, name: projectName.trim(), description: projectIdea.trim() || 'A new project, ready to take shape', kind: 'Web app', updated: 'Just created', initials: projectName.trim().charAt(0).toUpperCase(), tone: 'violet', progress: 8 }, ...current])
+    setSelectedProjectId(id)
     setProjectName('')
     setProjectIdea('')
     setShowCreate(false)
-    setActive('Overview')
+    setActive('Code studio')
   }
 
   function sendPrompt() {
@@ -140,7 +147,7 @@ function App() {
             <div className="section-heading"><div><h2>Your projects</h2><p>Everything you're working on, in one place.</p></div><button className="text-button" onClick={() => setShowCreate(true)}><Plus size={15} /> New project</button></div>
             <div className="project-toolbar"><div className="search-box"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a project..." /></div><button className="filter-button">Recently updated <ChevronDown size={14} /></button></div>
             <div className="project-grid">
-              {filteredProjects.map(project => <button className="project-card" key={project.name} onClick={() => setActive('Visual editor')}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => e.stopPropagation()} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button></div><div className="project-meta"><span><Clock3 size={13} /> {project.updated}</span><span className="progress-label">{project.progress}%</span></div><div className="project-progress"><span style={{ width: `${project.progress}%` }} /></div></div></button>)}
+              {filteredProjects.map(project => <button className="project-card" key={project.name} onClick={() => { setSelectedProjectId(project.id); setActive('Code studio') }}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => e.stopPropagation()} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button></div><div className="project-meta"><span><Clock3 size={13} /> {project.updated}</span><span className="progress-label">{project.progress}%</span></div><div className="project-progress"><span style={{ width: `${project.progress}%` }} /></div></div></button>)}
               <button className="new-project-card" onClick={() => setShowCreate(true)}><span className="new-project-icon"><Plus size={21} /></span><strong>Create a new project</strong><small>Start from an idea or a template</small></button>
             </div>
             <div className="bottom-grid"><div className="section-heading compact"><div><h2>Explore the studio</h2><p>Tools to take your idea further.</p></div></div><div className="studio-grid"><button onClick={() => setActive('Templates')}><div className="studio-icon purple"><Blocks size={18} /></div><span><strong>Template library</strong><small>Start with a foundation</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Code studio')}><div className="studio-icon blue"><FileCode2 size={18} /></div><span><strong>Code studio</strong><small>Explore your source files</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Publish studio')}><div className="studio-icon green"><Globe2 size={18} /></div><span><strong>Publish studio</strong><small>Prepare for launch</small></span><ArrowUpRight size={15} /></button></div></div>
@@ -150,11 +157,13 @@ function App() {
 
           {active === 'New project' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> START SOMETHING NEW</div><h1>New <span>project.</span></h1><p>Give your idea a name. The rest can evolve as you build.</p></div><div className="form-card"><label>Project name<input value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="e.g. My next big idea" /></label><label>What are you making?<textarea value={projectIdea} onChange={e => setProjectIdea(e.target.value)} placeholder="A short description of your app or website..." rows={4} /></label><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create workspace <ArrowRight size={16} /></button><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></section>}
 
-          {active === 'Code studio' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR SOURCE WORKSPACE</div><h1>Code <span>studio.</span></h1><p>Edit project files, keep local changes and export your work.</p></div><CodeStudio /></section>}
+          {active === 'Live preview' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> LOCAL PROJECT PREVIEW</div><h1>Live <span>preview.</span></h1><p>Preview the selected project's HTML entry file in an isolated frame.</p></div><ProjectPreview projectId={selectedProjectId} projectName={projects.find(project => project.id === selectedProjectId)?.name || 'Untitled project'} /></section>}
+
+          {active === 'Code studio' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR SOURCE WORKSPACE</div><h1>Code <span>studio.</span></h1><p>Edit project files, keep local changes and export your work.</p></div><CodeStudio projectId={selectedProjectId} projectName={projects.find(project => project.id === selectedProjectId)?.name || 'Untitled project'} /></section>}
 
           {active === 'Templates' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> A HEAD START</div><h1>Template <span>library.</span></h1><p>Choose a starting point. Make it your own.</p></div><div className="template-grid">{templates.map(template => { const Icon = template.icon; return <button className="template-card" key={template.title} onClick={() => { setProjectName(template.title); setProjectIdea(template.detail); setShowCreate(true) }}><div className={`template-art ${template.color}`}><Icon size={27} /><div className="template-lines"><i /><i /><i /></div></div><div className="template-info"><span>{template.category}</span><h3>{template.title}</h3><p>{template.detail}</p><div>Use template <ArrowRight size={14} /></div></div></button> })}</div></section>}
 
-          {active !== 'Overview' && active !== 'Forge AI' && active !== 'New project' && active !== 'Templates' && active !== 'Code studio' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> PROJECT WORKSPACE</div><h1>{active.split(' ')[0]} <span>{active.split(' ').slice(1).join(' ')}.</span></h1><p>{active === 'Visual editor' ? 'Shape layouts and refine the experience.' : active === 'Code studio' ? 'A clear home for your project source.' : active === 'Backend studio' ? 'Plan the services behind your product.' : active === 'Live preview' ? 'Review how your experience comes together.' : active === 'Publish studio' ? 'Get your project ready for the world.' : 'Manage your workspace preferences.'}</p></div><div className="coming-card"><div className="coming-icon"><Box size={24} /></div><span className="coming-tag">FOUNDATION PHASE</span><h2>{active} is being built.</h2><p>This area is part of the Forge roadmap. We're building the foundations first, so each tool works reliably rather than just looking finished.</p><div className="coming-checks"><span><Check size={14} /> Workspace shell</span><span><Check size={14} /> Navigation and modes</span><span><Clock3 size={14} /> Functional tools in progress</span></div><button className="secondary-button" onClick={() => setActive('Overview')}>Back to overview <ArrowRight size={15} /></button></div></section>}
+          {active !== 'Overview' && active !== 'Forge AI' && active !== 'New project' && active !== 'Templates' && active !== 'Code studio' && active !== 'Live preview' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> PROJECT WORKSPACE</div><h1>{active.split(' ')[0]} <span>{active.split(' ').slice(1).join(' ')}.</span></h1><p>{active === 'Visual editor' ? 'Shape layouts and refine the experience.' : active === 'Code studio' ? 'A clear home for your project source.' : active === 'Backend studio' ? 'Plan the services behind your product.' : active === 'Live preview' ? 'Review how your experience comes together.' : active === 'Publish studio' ? 'Get your project ready for the world.' : 'Manage your workspace preferences.'}</p></div><div className="coming-card"><div className="coming-icon"><Box size={24} /></div><span className="coming-tag">FOUNDATION PHASE</span><h2>{active} is being built.</h2><p>This area is part of the Forge roadmap. We're building the foundations first, so each tool works reliably rather than just looking finished.</p><div className="coming-checks"><span><Check size={14} /> Workspace shell</span><span><Check size={14} /> Navigation and modes</span><span><Clock3 size={14} /> Functional tools in progress</span></div><button className="secondary-button" onClick={() => setActive('Overview')}>Back to overview <ArrowRight size={15} /></button></div></section>}
         </div>
         <footer className="footer"><span>FORGE <b>●</b> EARLY FOUNDATION</span><span>From imagination to implementation.</span><a href="https://github.com/Manav-2407/project-forge" target="_blank" rel="noreferrer">Open source workspace <ArrowUpRight size={12} /></a></footer>
       </main>
