@@ -190,3 +190,14 @@ export function replaceWorkspaceStorage(storageApi, nextStorage) {
     return { ok: false }
   }
 }
+
+/** Validate a portable Code Studio project export before replacing local files. */
+export function validateProjectFileExport(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return { ok: false, error: 'Invalid project export file.' }
+  const payload = /** @type {Record<string, unknown>} */ (input)
+  if (payload.format !== 'project-forge-file-export' || payload.version !== 1) return { ok: false, error: 'This is not a supported Forge project export.' }
+  const error = validateFileMap(payload.files)
+  if (error) return { ok: false, error }
+  if (Object.keys(payload.files).length < 1) return { ok: false, error: 'This project export contains no files.' }
+  return { ok: true, files: payload.files }
+}
