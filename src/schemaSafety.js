@@ -3,7 +3,7 @@ const MAX_TABLES = 50
 const MAX_COLUMNS = 100
 
 export function safeSqlIdentifier(value) {
-  return String(value ?? '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/^[^a-z_]+/, '').slice(0, 63) || 'new_table'
+  return String(value ?? '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/^[^a-z_]+/, '').replace(/^_+/, '').slice(0, 63) || 'new_table'
 }
 
 /** Validate untrusted schema data loaded from browser storage or a workspace backup. */
