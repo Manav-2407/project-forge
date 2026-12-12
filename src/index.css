@@ -173,3 +173,15 @@
 .project-action-menu button.delete-action{color:#e19aa8}
 .project-card{position:relative;cursor:pointer}
 .project-card:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+
+.settings-layout{display:grid;gap:12px}
+.settings-card{padding:19px;display:flex;align-items:flex-start;gap:14px;border:1px solid #2c3342;border-radius:10px;background:#111722}
+.settings-card-icon{width:38px;height:38px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;background:#29213d;color:#c2b2ff}
+.settings-card h2{font:600 14px 'Space Grotesk';margin:2px 0 7px}
+.settings-card p{font-size:10px;line-height:1.7;color:#929bad;margin:0 0 12px}
+.settings-card .primary-button,.settings-import{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;font-size:10px}
+.settings-import{position:relative;overflow:hidden;cursor:pointer}
+.settings-import input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.settings-facts{display:flex;gap:20px;flex-wrap:wrap}
+.settings-facts span{font-size:9px;color:#8993a5}
+.settings-facts b{color:#e0e3ed;margin-right:4px}
