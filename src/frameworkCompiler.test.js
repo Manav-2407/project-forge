@@ -23,6 +23,17 @@ test('ignores declaration files and reports when no compilable source exists', (
   assert.equal(result.diagnostics[0].code, 'NO_SOURCE')
 })
 
+test('rejects source files that would overwrite the same JavaScript output', () => {
+  const result = compileFrameworkFiles({
+    'src/App.tsx': 'export const App = () => <main />',
+    'src/App.jsx': 'export const App = () => <section />',
+  })
+  assert.equal(result.ok, false)
+  assert.equal(result.outputs.length, 0)
+  assert.equal(result.diagnostics.length, 2)
+  assert.ok(result.diagnostics.every(item => item.code === 'OUTPUT_COLLISION'))
+})
+
 test('enforces source file count and size limits', () => {
   const tooMany = Object.fromEntries(Array.from({ length: 101 }, (_, index) => [`src/${index}.ts`, 'export const value = 1']))
   assert.equal(compileFrameworkFiles(tooMany).diagnostics[0].code, 'FILE_LIMIT')
