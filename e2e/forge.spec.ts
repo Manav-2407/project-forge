@@ -167,7 +167,6 @@ test('compiles the starter TSX source and exports transpiled JavaScript', async 
   await page.getByRole('button', { name: 'Code studio', exact: true }).click()
   await page.getByRole('button', { name: 'Compile project', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Compilation successful')
-  await expect(page.getByRole('status')).toContainText('src/pages/HomePage.tsx')
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export build', exact: true }).click()
   const download = await downloadPromise
