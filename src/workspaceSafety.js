@@ -74,3 +74,41 @@ export function validateWorkspaceBackup(input) {
   storage['forge-projects-v1'] = JSON.stringify(projects)
   return { ok: true, projects, storage }
 }
+
+/**
+ * Replace Forge-owned browser storage entries and roll back if a write fails.
+ * @param {{length:number,key:(index:number)=>string|null,getItem:(key:string)=>string|null,setItem:(key:string,value:string)=>void,removeItem:(key:string)=>void}} storageApi
+ * @param {Record<string,string>} nextStorage
+ * @returns {{ok:boolean}}
+ */
+export function replaceWorkspaceStorage(storageApi, nextStorage) {
+  const previous = {}
+  for (let index = 0; index < storageApi.length; index++) {
+    const key = storageApi.key(index)
+    if (key?.startsWith('forge-')) {
+      const value = storageApi.getItem(key)
+      if (value !== null) previous[key] = value
+    }
+  }
+
+  try {
+    for (const [key, value] of Object.entries(nextStorage)) storageApi.setItem(key, value)
+    for (const key of Object.keys(previous)) {
+      if (!Object.prototype.hasOwnProperty.call(nextStorage, key)) storageApi.removeItem(key)
+    }
+    return { ok: true }
+  } catch {
+    try {
+      const currentKeys = []
+      for (let index = 0; index < storageApi.length; index++) {
+        const key = storageApi.key(index)
+        if (key?.startsWith('forge-')) currentKeys.push(key)
+      }
+      for (const key of currentKeys) storageApi.removeItem(key)
+      for (const [key, value] of Object.entries(previous)) storageApi.setItem(key, value)
+    } catch {
+      // The browser may be out of storage; report failure to the caller.
+    }
+    return { ok: false }
+  }
+}
