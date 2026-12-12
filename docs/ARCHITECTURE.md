@@ -7,7 +7,7 @@
 - Each project has a stable ID and its own file workspace.
 - Visual editor writes HTML into the selected project's `index.html`.
 - Code Studio edits the project's text files and supports validated project-file import/export with a recovery checkpoint before import.
-- Preview renders the selected project's HTML and CSS in a sandboxed iframe.
+- Preview bundles the selected project's HTML, linked local CSS and classic JavaScript into a sandboxed iframe. A restrictive Content Security Policy blocks network access; framework files such as TSX remain uncompiled.
 - Backend Studio stores a local schema draft and exports PostgreSQL SQL.
 - Publish Studio stores a launch checklist and exports a standalone HTML file.
 - Settings exports and restores a complete JSON workspace backup.
