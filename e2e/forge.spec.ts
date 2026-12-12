@@ -139,3 +139,25 @@ test('previews linked local CSS and JavaScript without network access', async ({
   const csp = await frame.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
   expect(csp).toContain("connect-src 'none'")
 })
+
+test('exports a standalone website with its local CSS and JavaScript bundled', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const projectId = (document.querySelector('.project-context-select') as HTMLSelectElement).value
+    localStorage.setItem(`forge-project-files-v1:${projectId}`, JSON.stringify({
+      'index.html': '<html><head><link rel="stylesheet" href="styles.css"></head><body><h1>Export test</h1><script src="app.js"></script></body></html>',
+      'styles.css': 'h1 { color: teal; }',
+      'app.js': 'window.exportedApp = true',
+    }))
+  })
+  await page.getByRole('button', { name: 'Publish studio', exact: true }).click()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: /Download HTML/ }).click()
+  const download = await downloadPromise
+  const path = await download.path()
+  const fs = await import('node:fs/promises')
+  const html = await fs.readFile(path!, 'utf8')
+  expect(html).toContain('h1 { color: teal; }')
+  expect(html).toContain('window.exportedApp = true')
+  expect(html).not.toContain('src="app.js"')
+})
