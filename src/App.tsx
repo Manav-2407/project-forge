@@ -53,7 +53,7 @@ const templates = [
 
 function App() {
   const [active, setActive] = useState<Section>('Overview')
-  const [mode, setMode] = useState<Mode>(() => { const saved = localStorage.getItem('forge-mode-v1'); return saved === 'Easy' || saved === 'Developer' || saved === 'Builder' ? saved : 'Builder' })
+  const [mode, setMode] = useState<Mode>(() => { try { const saved = localStorage.getItem('forge-mode-v1'); return saved === 'Easy' || saved === 'Developer' || saved === 'Builder' ? saved : 'Builder' } catch { return 'Builder' } })
   const [query, setQuery] = useState('')
   const [sortOrder, setSortOrder] = useState<'recent' | 'name' | 'progress'>('recent')
   const [showCreate, setShowCreate] = useState(false)
@@ -93,7 +93,7 @@ function App() {
     { role: 'assistant', text: "Welcome to Forge. Tell me what you want to build, who it is for, and what success looks like. I'll help you turn that into a clear plan." },
   ])
 
-  useEffect(() => { localStorage.setItem('forge-mode-v1', mode) }, [mode])
+  useEffect(() => { try { localStorage.setItem('forge-mode-v1', mode) } catch { /* Mode remains available for this session. */ } }, [mode])
 
   useEffect(() => {
     try {
