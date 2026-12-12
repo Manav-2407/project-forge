@@ -7,7 +7,7 @@ const initialTables: Table[] = [{ id: 'users', name: 'users', columns: [{ id: 'u
 const dataTypes = ['uuid', 'text', 'integer', 'boolean', 'numeric', 'date', 'timestamptz', 'jsonb']
 function safeIdentifier(value: string) { return value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/^[^a-z_]+/, '') || 'new_table' }
 function makeSql(tables: Table[]) {
-  return ['-- Project Forge schema draft', '-- Review and test this SQL before running it on a real database.', '', ...tables.flatMap(table => [`create table if not exists public.${safeIdentifier(table.name)} (`, ...table.columns.map((column, index) => `  ${safeIdentifier(column.name)} ${dataTypes.includes(column.type) ? column.type : 'text'}${column.primary ? ' primary key' : ''}${column.required && !column.primary ? ' not null' : ''}${index < table.columns.length - 1 ? ',' : ''}`), ');', ''])].join('\n')
+  return ['-- Project Forge schema draft', '-- Review and test this SQL before running it on a real database.', '', ...tables.flatMap(table => [`create table if not exists public.\"${safeIdentifier(table.name)}\" (`, ...table.columns.map((column, index) => `  \"${safeIdentifier(column.name)}\" ${dataTypes.includes(column.type) ? column.type : 'text'}${column.primary ? ' primary key' : ''}${column.required && !column.primary ? ' not null' : ''}${index < table.columns.length - 1 ? ',' : ''}`), ');', ''])].join('\n')
 }
 function downloadSql(sql: string) { const url = URL.createObjectURL(new Blob([sql], { type: 'text/sql' })); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'forge-schema.sql'; anchor.click(); URL.revokeObjectURL(url) }
 
