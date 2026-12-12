@@ -117,7 +117,8 @@ export function validateWorkspaceBackup(input) {
   const rawStorage = /** @type {Record<string, unknown>} */ (backup.storage)
   const storage = {}
   let totalChars = 0
-  for (const [key, value] of Object.entries(rawStorage)) {
+  for (const [key, rawValue] of Object.entries(rawStorage)) {
+    let value = rawValue
     if (typeof value !== 'string') return { ok: false, error: 'A saved workspace entry is not valid text.' }
     const isGlobal = GLOBAL_STORAGE_KEYS.has(key)
     const prefix = PROJECT_STORAGE_PREFIXES.find(candidate => key.startsWith(candidate))
