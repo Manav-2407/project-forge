@@ -25,6 +25,8 @@ test('rejects traversal and empty path segments', () => {
   assert.match(validateProjectPath('../secret.txt'), /relative path/)
   assert.match(validateProjectPath('src/../secret.txt'), /relative path/)
   assert.match(validateProjectPath('src//page.tsx'), /relative path/)
+  assert.match(validateProjectPath('/absolute/file.txt'), /leading or trailing slash/)
+  assert.match(validateProjectPath('folder/file.txt/'), /leading or trailing slash/)
 })
 
 test('rejects reserved object property names', () => {
