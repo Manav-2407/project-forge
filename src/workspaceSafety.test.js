@@ -107,3 +107,12 @@ test('rejects malformed history and publish checklist data', () => {
   assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-history-v1:project_1': JSON.stringify([{ id: '1', label: 'bad', createdAt: 'now', files: { '../bad': 'x' } }]) } })).error, /checkpoint contains invalid files/)
   assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-publish-checks-v1:project_1': '[true,false]' } })).error, /checklist/)
 })
+
+test('accepts valid project exports and rejects unsupported or unsafe exports', async () => {
+  const { validateProjectFileExport } = await import('./workspaceSafety.js')
+  const valid = { format: 'project-forge-file-export', version: 1, files: { 'index.html': '<h1>Hi</h1>', 'styles.css': 'body{}' } }
+  assert.equal(validateProjectFileExport(valid).ok, true)
+  assert.match(validateProjectFileExport({ ...valid, version: 2 }).error, /supported Forge project export/)
+  assert.match(validateProjectFileExport({ ...valid, files: { '../private.txt': 'x' } }).error, /unsafe file path/)
+  assert.match(validateProjectFileExport({ ...valid, files: {} }).error, /contains no files/)
+})
