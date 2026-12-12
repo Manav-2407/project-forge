@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Download, FileCode2, FilePlus2, FileText, Folder, Save, Trash2 } from 'lucide-react'
+import { Download, FileCode2, FilePlus2, FileText, Folder, History, RotateCcw, Save, Trash2 } from 'lucide-react'
 
 type ProjectFiles = Record<string, string>
+type Checkpoint = { id: string; label: string; createdAt: string; files: ProjectFiles }
+
+function readCheckpoints(projectId: string): Checkpoint[] {
+  try {
+    const raw = localStorage.getItem(`forge-history-v1:${projectId}`)
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is Checkpoint => Boolean(item) && typeof item === 'object' && typeof item.id === 'string' && typeof item.label === 'string' && typeof item.createdAt === 'string' && Boolean(item.files) && typeof item.files === 'object' && !Array.isArray(item.files))
+  } catch { return [] }
+}
 
 const starterFiles: ProjectFiles = {
   'index.html': `<!doctype html>
@@ -129,12 +139,24 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   const [newPath, setNewPath] = useState('')
   const [showNewFile, setShowNewFile] = useState(false)
   const [notice, setNotice] = useState('All changes are saved locally in this browser.')
+  const [checkpoints, setCheckpoints] = useState<Checkpoint[]>(() => readCheckpoints(projectId))
+  const [showHistory, setShowHistory] = useState(false)
+  const [checkpointLabel, setCheckpointLabel] = useState('')
 
   useEffect(() => {
     const nextFiles = readSavedFiles(projectId)
     setFiles(nextFiles)
     setActiveFile(nextFiles['index.html'] ? 'index.html' : Object.keys(nextFiles)[0] || '')
+    setCheckpoints(readCheckpoints(projectId))
+    setShowHistory(false)
+    setCheckpointLabel('')
   }, [projectId])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(`forge-history-v1:${projectId}`, JSON.stringify(checkpoints))
+    } catch { setNotice('History could not be saved — browser storage may be full.') }
+  }, [checkpoints, projectId])
 
   useEffect(() => {
     try {
@@ -171,6 +193,23 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
     setActiveFile(Object.keys(remaining)[0] || '')
   }
 
+  function createCheckpoint(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const label = checkpointLabel.trim() || `Checkpoint ${checkpoints.length + 1}`
+    const snapshot: Checkpoint = { id: crypto.randomUUID(), label: label.slice(0, 60), createdAt: new Date().toISOString(), files: { ...files } }
+    setCheckpoints(current => [snapshot, ...current].slice(0, 15))
+    setCheckpointLabel('')
+    setShowHistory(true)
+  }
+
+  function restoreCheckpoint(checkpoint: Checkpoint) {
+    if (!window.confirm(`Restore “${checkpoint.label}”? Your current files will be replaced. Create a checkpoint first if you may need this version later.`)) return
+    const restored = { ...checkpoint.files }
+    setFiles(restored)
+    setActiveFile(restored['index.html'] ? 'index.html' : Object.keys(restored)[0] || '')
+    setNotice(`Restored: ${checkpoint.label}`)
+  }
+
   function exportProject() {
     downloadText('forge-project-export.json', JSON.stringify({
       format: 'project-forge-file-export',
@@ -187,10 +226,16 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
       <div className="code-toolbar">
         <div className="code-toolbar-status"><span className="status-dot" /> {projectName} <span className="code-status-divider">/</span> Local workspace <span className="code-status-divider">/</span> {notice}</div>
         <div className="code-toolbar-actions">
+          <button className="secondary-button" onClick={() => setShowHistory(value => !value)}><History size={14} /> History ({checkpoints.length})</button>
           <button className="secondary-button" onClick={() => setShowNewFile(value => !value)}><FilePlus2 size={14} /> New file</button>
           <button className="primary-button" onClick={exportProject}><Download size={14} /> Export project</button>
         </div>
       </div>
+      {showHistory && <section className="version-history" aria-label="Project version history">
+        <div className="version-history-heading"><div><History size={15} /><strong>PROJECT CHECKPOINTS</strong><span>{checkpoints.length}/15 saved</span></div><form onSubmit={createCheckpoint}><input aria-label="Checkpoint name" value={checkpointLabel} onChange={event => setCheckpointLabel(event.target.value)} placeholder="Name this version (optional)" maxLength={60} /><button className="primary-button" type="submit"><Save size={13} /> Save checkpoint</button></form></div>
+        {checkpoints.length ? <div className="version-history-list">{checkpoints.map(checkpoint => <article className="version-history-item" key={checkpoint.id}><div><strong>{checkpoint.label}</strong><small>{new Date(checkpoint.createdAt).toLocaleString()} · {Object.keys(checkpoint.files).length} files</small></div><button className="secondary-button" onClick={() => restoreCheckpoint(checkpoint)}><RotateCcw size={13} /> Restore</button></article>)}</div> : <p className="version-history-empty">No checkpoints yet. Save one before making a big change.</p>}
+        <p className="version-history-note">Checkpoints are stored in this browser only. The newest 15 are kept per project.</p>
+      </section>}
       {showNewFile && <form className="new-file-form" onSubmit={addFile}>
         <label htmlFor="new-forge-file">File path</label>
         <input id="new-forge-file" value={newPath} onChange={event => setNewPath(event.target.value)} placeholder="e.g. src/components/Header.tsx" autoFocus />
