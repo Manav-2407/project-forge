@@ -45,7 +45,7 @@ test('imports a project only after saving a recovery checkpoint', async ({ page 
 
   await expect(page.getByLabel('Edit index.html')).toHaveValue(/Imported page/)
   await page.getByRole('button', { name: /History/ }).click()
-  await expect(page.locator('.version-history')).toContainText('Before project import')
+  await expect(page.getByRole('region', { name: 'Project version history' })).toContainText('Before project import')
 })
 
 test('rejects unsafe file paths and supports the create-project shortcut', async ({ page }) => {
@@ -165,6 +165,10 @@ test('exports a standalone website with its local CSS and JavaScript bundled', a
 test('compiles the starter TSX source and exports transpiled JavaScript', async ({ page }) => {
   await createProject(page, 'E2E Compiler')
   await page.getByRole('button', { name: 'Code studio', exact: true }).click()
+  await page.getByRole('button', { name: 'New file', exact: true }).click()
+  await page.getByLabel('File path').fill('src/pages/HomePage.tsx')
+  await page.getByRole('button', { name: 'Add file', exact: true }).click()
+  await page.getByLabel('Edit src/pages/HomePage.tsx').fill("export default function HomePage() { return <main><h1>Forge compiler test</h1></main> }")
   await page.getByRole('button', { name: 'Compile project', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Compilation successful')
   const downloadPromise = page.waitForEvent('download')
