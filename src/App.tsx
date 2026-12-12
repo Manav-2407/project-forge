@@ -56,6 +56,8 @@ function App() {
   const [mode, setMode] = useState<Mode>('Builder')
   const [query, setQuery] = useState('')
   const [showCreate, setShowCreate] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState('')
+  const [projectMenuId, setProjectMenuId] = useState<string | null>(null)
   const [projectName, setProjectName] = useState('')
   const [projectIdea, setProjectIdea] = useState('')
   const [projects, setProjects] = useState<Project[]>(() => {
@@ -100,13 +102,48 @@ function App() {
 
   const filteredProjects = useMemo(() => projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())), [projects, query])
 
+  function templateFiles(title: string) {
+    const isPortfolio = title.toLowerCase().includes('portfolio')
+    const isDashboard = title.toLowerCase().includes('dashboard')
+    const isAi = title.toLowerCase().includes('ai')
+    const heading = isPortfolio ? 'A collection of work worth sharing.' : isDashboard ? 'Your work, in one clear view.' : isAi ? 'A calmer way to work with AI.' : 'A better way to bring your idea to life.'
+    const subtitle = isPortfolio ? 'Selected projects, thoughtful process, and the details behind each result.' : isDashboard ? 'See what matters, understand your progress, and decide what comes next.' : isAi ? 'Bring your tools, ideas and workflows together in one focused workspace.' : 'Everything you need to get started, thoughtfully organised in one place.'
+    const accent = isPortfolio ? '#60a5fa' : isDashboard ? '#a78bfa' : isAi ? '#5eead4' : '#a78bfa'
+    const background = '#0b0d14'
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="${subtitle}" />
+  <title>${title}</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav"><a class="brand" href="#">${title}</a><a href="#about">About</a><a href="#work">Explore</a></nav>
+  <main class="hero">
+    <span class="eyebrow">MADE WITH PROJECT FORGE</span>
+    <h1>${heading}</h1>
+    <p>${subtitle}</p>
+    <a class="cta" href="#work">Get started <span>↗</span></a>
+  </main>
+  <section id="work" class="features"><article><b>01</b><h2>Start with clarity</h2><p>Focus on the problem and the people you want to help.</p></article><article><b>02</b><h2>Build with purpose</h2><p>Turn the important parts into a simple, useful experience.</p></article><article><b>03</b><h2>Keep improving</h2><p>Learn from feedback and make each iteration better.</p></article></section>
+  <footer id="about">A thoughtful beginning. Built with Forge.</footer>
+</body>
+</html>`
+    const css = `:root{font-family:Inter,system-ui,sans-serif;color:#f4f2ff;background:${background};font-synthesis:none}*{box-sizing:border-box}body{margin:0}.nav{height:76px;max-width:1120px;margin:auto;padding:0 28px;display:flex;align-items:center;gap:28px;color:#aeb5c8;font-size:13px}.nav .brand{margin-right:auto;color:#fff;font-weight:700;font-size:16px}.hero{max-width:1120px;margin:auto;padding:clamp(90px,14vw,170px) 28px 110px}.eyebrow{color:${accent};font-size:11px;letter-spacing:3px;font-weight:700}.hero h1{max-width:850px;margin:24px 0;font-size:clamp(46px,8vw,92px);letter-spacing:-.06em;line-height:.98}.hero p{max-width:600px;color:#aeb5c8;font-size:clamp(17px,2vw,21px);line-height:1.7}.cta{display:inline-flex;gap:22px;align-items:center;margin-top:28px;padding:14px 20px;border-radius:8px;background:${accent};color:#11101a;font-weight:700}.features{max-width:1120px;margin:auto;padding:40px 28px 100px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.features article{padding:25px;border:1px solid #282e3c;border-radius:12px;background:#111722}.features b{color:${accent};font-size:11px}.features h2{font-size:18px;margin:28px 0 10px}.features p,footer{color:#929bad;font-size:13px;line-height:1.7}footer{border-top:1px solid #282e3c;padding:28px;text-align:center}@media(max-width:700px){.nav{gap:13px;font-size:11px}.features{grid-template-columns:1fr}.hero{padding-top:90px}}`
+    return { 'index.html': html, 'styles.css': css, 'README.md': `# ${title}\n\n${subtitle}\n\nCreated with Project Forge.\n` }
+  }
+
   function createProject() {
     if (!projectName.trim()) return
     const id = crypto.randomUUID()
+    try { localStorage.setItem(`forge-project-files-v1:${id}`, JSON.stringify(selectedTemplate ? templateFiles(selectedTemplate) : templateFiles('Starter website'))) } catch { /* The workspace still opens if browser storage is unavailable. */ }
     setProjects(current => [{ id, name: projectName.trim(), description: projectIdea.trim() || 'A new project, ready to take shape', kind: 'Web app', updated: 'Just created', initials: projectName.trim().charAt(0).toUpperCase(), tone: 'violet', progress: 8 }, ...current])
     setSelectedProjectId(id)
     setProjectName('')
     setProjectIdea('')
+    setSelectedTemplate('')
     setShowCreate(false)
     setActive('Code studio')
   }
@@ -175,7 +212,7 @@ function App() {
             <div className="section-heading"><div><h2>Your projects</h2><p>Everything you're working on, in one place.</p></div><button className="text-button" onClick={() => setShowCreate(true)}><Plus size={15} /> New project</button></div>
             <div className="project-toolbar"><div className="search-box"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a project..." /></div><button className="filter-button">Recently updated <ChevronDown size={14} /></button></div>
             <div className="project-grid">
-              {filteredProjects.map(project => <button className="project-card" key={project.name} onClick={() => { setSelectedProjectId(project.id); setActive('Code studio') }}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => e.stopPropagation()} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button></div><div className="project-meta"><span><Clock3 size={13} /> {project.updated}</span><span className="progress-label">{project.progress}%</span></div><div className="project-progress"><span style={{ width: `${project.progress}%` }} /></div></div></button>)}
+              {filteredProjects.map(project => <div className="project-card" key={project.id} role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedProjectId(project.id); setActive('Code studio') } }} onClick={() => { setSelectedProjectId(project.id); setActive('Code studio') }}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => { e.stopPropagation(); setProjectMenuId(current => current === project.id ? null : project.id) }} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button>{projectMenuId === project.id && <div className="project-action-menu" onClick={event => event.stopPropagation()}><button onClick={() => { const nextName = window.prompt('Rename project', project.name); if (nextName?.trim()) setProjects(current => current.map(item => item.id === project.id ? { ...item, name: nextName.trim(), initials: nextName.trim().charAt(0).toUpperCase() } : item)); setProjectMenuId(null) }}>Rename project</button><button className="delete-action" onClick={() => { if (window.confirm(`Delete ${project.name} and its local files from this browser?`)) { setProjects(current => current.filter(item => item.id !== project.id)); try { localStorage.removeItem(`forge-project-files-v1:${project.id}`); localStorage.removeItem(`forge-visual-settings-v1:${project.id}`); localStorage.removeItem(`forge-schema-v1:${project.id}`); localStorage.removeItem(`forge-publish-checks-v1:${project.id}`) } catch { /* Continue removing the project from the workspace. */ } if (selectedProjectId === project.id) setSelectedProjectId(projects.find(item => item.id !== project.id)?.id || ''); } setProjectMenuId(null) }}>Delete project</button></div>}</div><div className="project-meta"><span><Clock3 size={13} /> {project.updated}</span><span className="progress-label">{project.progress}%</span></div><div className="project-progress"><span style={{ width: `${project.progress}%` }} /></div></div></div>)}
               <button className="new-project-card" onClick={() => setShowCreate(true)}><span className="new-project-icon"><Plus size={21} /></span><strong>Create a new project</strong><small>Start from an idea or a template</small></button>
             </div>
             <div className="bottom-grid"><div className="section-heading compact"><div><h2>Explore the studio</h2><p>Tools to take your idea further.</p></div></div><div className="studio-grid"><button onClick={() => setActive('Templates')}><div className="studio-icon purple"><Blocks size={18} /></div><span><strong>Template library</strong><small>Start with a foundation</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Code studio')}><div className="studio-icon blue"><FileCode2 size={18} /></div><span><strong>Code studio</strong><small>Explore your source files</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Publish studio')}><div className="studio-icon green"><Globe2 size={18} /></div><span><strong>Publish studio</strong><small>Prepare for launch</small></span><ArrowUpRight size={15} /></button></div></div>
@@ -195,7 +232,7 @@ function App() {
 
           {active === 'Code studio' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR SOURCE WORKSPACE</div><h1>Code <span>studio.</span></h1><p>Edit project files, keep local changes and export your work.</p></div><CodeStudio projectId={selectedProjectId} projectName={projects.find(project => project.id === selectedProjectId)?.name || 'Untitled project'} /></section>}
 
-          {active === 'Templates' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> A HEAD START</div><h1>Template <span>library.</span></h1><p>Choose a starting point. Make it your own.</p></div><div className="template-grid">{templates.map(template => { const Icon = template.icon; return <button className="template-card" key={template.title} onClick={() => { setProjectName(template.title); setProjectIdea(template.detail); setShowCreate(true) }}><div className={`template-art ${template.color}`}><Icon size={27} /><div className="template-lines"><i /><i /><i /></div></div><div className="template-info"><span>{template.category}</span><h3>{template.title}</h3><p>{template.detail}</p><div>Use template <ArrowRight size={14} /></div></div></button> })}</div></section>}
+          {active === 'Templates' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> A HEAD START</div><h1>Template <span>library.</span></h1><p>Choose a starting point. Make it your own.</p></div><div className="template-grid">{templates.map(template => { const Icon = template.icon; return <button className="template-card" key={template.title} onClick={() => { setProjectName(template.title); setProjectIdea(template.detail); setSelectedTemplate(template.title); setShowCreate(true) }}><div className={`template-art ${template.color}`}><Icon size={27} /><div className="template-lines"><i /><i /><i /></div></div><div className="template-info"><span>{template.category}</span><h3>{template.title}</h3><p>{template.detail}</p><div>Use template <ArrowRight size={14} /></div></div></button> })}</div></section>}
 
           {active !== 'Overview' && active !== 'Forge AI' && active !== 'New project' && active !== 'Templates' && active !== 'Code studio' && active !== 'Live preview' && active !== 'Visual editor' && active !== 'Backend studio' && active !== 'Publish studio' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> PROJECT WORKSPACE</div><h1>{active.split(' ')[0]} <span>{active.split(' ').slice(1).join(' ')}.</span></h1><p>{active === 'Visual editor' ? 'Shape layouts and refine the experience.' : active === 'Backend studio' ? 'Plan the services behind your product.' : active === 'Publish studio' ? 'Get your project ready for the world.' : 'Manage your workspace preferences.'}</p></div><div className="coming-card"><div className="coming-icon"><Box size={24} /></div><span className="coming-tag">FOUNDATION PHASE</span><h2>{active} is being built.</h2><p>This area is part of the Forge roadmap. We're building the foundations first, so each tool works reliably rather than just looking finished.</p><div className="coming-checks"><span><Check size={14} /> Workspace shell</span><span><Check size={14} /> Navigation and modes</span><span><Clock3 size={14} /> Functional tools in progress</span></div><button className="secondary-button" onClick={() => setActive('Overview')}>Back to overview <ArrowRight size={15} /></button></div></section>}
         </div>
