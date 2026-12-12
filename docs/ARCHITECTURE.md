@@ -9,7 +9,7 @@
 - Code Studio edits the project's text files and supports validated project-file import/export with a recovery checkpoint before import.
 - Preview bundles the selected project's HTML, linked local CSS and classic JavaScript into a sandboxed iframe. A restrictive Content Security Policy blocks network access; framework files such as TSX remain uncompiled.
 - Backend Studio stores a local schema draft and exports PostgreSQL SQL.
-- Publish Studio stores a launch checklist and exports a standalone HTML file.
+- Publish Studio stores a launch checklist and exports a standalone HTML file with local CSS and classic JavaScript bundled with local CSS and classic JavaScript bundled.
 - Settings exports and restores a complete JSON workspace backup.
 
 ## Browser storage keys
