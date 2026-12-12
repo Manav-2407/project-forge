@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { validateProjectPath } from './projectSafety.js'
-import { Download, FileCode2, FilePlus2, FileText, Folder, History, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { validateProjectFileExport } from './workspaceSafety.js'
+import { Download, FileCode2, FilePlus2, FileText, Folder, History, RotateCcw, Save, Trash2, Upload } from 'lucide-react'
 
 type ProjectFiles = Record<string, string>
 type Checkpoint = { id: string; label: string; createdAt: string; files: ProjectFiles }
@@ -231,6 +232,28 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
     }, null, 2), 'application/json')
   }
 
+  async function importProject(file: File) {
+    try {
+      if (file.size > 15 * 1024 * 1024) throw new Error('This project export is too large to import (maximum 15 MB).')
+      const parsed: unknown = JSON.parse(await file.text())
+      const validation = validateProjectFileExport(parsed)
+      if (!validation.ok) throw new Error(validation.error)
+      if (!window.confirm('Import these files into the current project? Forge will save your current files as a safety checkpoint first.')) return
+      const safetySnapshot: Checkpoint = {
+        id: crypto.randomUUID(),
+        label: 'Before project import',
+        createdAt: new Date().toISOString(),
+        files: { ...files },
+      }
+      setCheckpoints(current => [safetySnapshot, ...current].slice(0, 15))
+      setFiles(validation.files)
+      setActiveFile(validation.files['index.html'] ? 'index.html' : Object.keys(validation.files)[0] || '')
+      setNotice('Project files imported. A safety checkpoint was saved.')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not import this project file.')
+    }
+  }
+
   return (
     <div className="code-studio">
       <div className="code-toolbar">
@@ -238,6 +261,7 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
         <div className="code-toolbar-actions">
           <button className="secondary-button" onClick={() => setShowHistory(value => !value)}><History size={14} /> History ({checkpoints.length})</button>
           <button className="secondary-button" onClick={() => setShowNewFile(value => !value)}><FilePlus2 size={14} /> New file</button>
+          <label className="secondary-button code-import"><Upload size={14} /> Import project<input type="file" accept="application/json,.json" onChange={event => { const file = event.target.files?.[0]; if (file) void importProject(file); event.currentTarget.value = '' }} /></label>
           <button className="primary-button" onClick={exportProject}><Download size={14} /> Export project</button>
         </div>
       </div>
