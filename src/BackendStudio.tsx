@@ -14,7 +14,7 @@ function readSchema(projectId: string): Table[] {
     return validation.ok ? validation.tables : initialTables
   } catch { return initialTables }
 }
-function downloadSql(sql: string) { const url = URL.createObjectURL(new Blob([sql], { type: 'text/sql' })); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'forge-schema.sql'; anchor.click(); URL.revokeObjectURL(url) }
+function downloadSql(sql: string) { const url = URL.createObjectURL(new Blob([sql], { type: 'text/sql' })); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'forge-schema.sql'; document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000) }
 
 export default function BackendStudio({ projectId, projectName }: { projectId: string; projectName: string }) {
   const [tables, setTables] = useState<Table[]>(() => readSchema(projectId))
