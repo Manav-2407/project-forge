@@ -54,7 +54,7 @@ test('rejects unsafe file paths and supports the create-project shortcut', async
   await expect(page.locator('.create-modal')).toBeVisible()
   await page.locator('.create-modal').getByRole('button', { name: 'Cancel' }).click()
 
-  await page.getByRole('button', { name: 'Code studio' }).click()
+  await page.getByRole('button', { name: 'Code studio', exact: true }).click()
   await page.getByRole('button', { name: 'New file' }).click()
   await page.getByLabel('File path').fill('../escape.js')
   await page.getByRole('button', { name: 'Add file' }).click()
