@@ -24,3 +24,7 @@ export type ProjectFileExportResult =
   | { ok: true; files: Record<string, string> }
   | { ok: false; error: string }
 export function validateProjectFileExport(input: unknown): ProjectFileExportResult
+
+export function validateProjectFiles(input: unknown):
+  | { ok: true; files: Record<string, string> }
+  | { ok: false; error: string }
