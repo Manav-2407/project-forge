@@ -5,8 +5,8 @@ import VisualEditor from './VisualEditor'
 import BackendStudio from './BackendStudio'
 import PublishStudio from './PublishStudio'
 import {
-  Activity, ArrowRight, ArrowUpRight, Blocks, Bot, Box,
-  Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, Command,
+  Activity, ArrowRight, ArrowUpRight, Blocks, Bot,
+  ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, Command,
   Compass, Database, FileCode2, Globe2, Layers3, LayoutDashboard,
   LifeBuoy, Menu, MoreHorizontal, Plus, Search, Settings2,
   ShieldCheck, Sparkles, WandSparkles, X, Zap,
