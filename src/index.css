@@ -185,3 +185,7 @@
 .settings-facts{display:flex;gap:20px;flex-wrap:wrap}
 .settings-facts span{font-size:9px;color:#8993a5}
 .settings-facts b{color:#e0e3ed;margin-right:4px}
+
+.project-context-select{max-width:190px;height:29px;padding:0 8px;border:1px solid #2c3342;border-radius:6px;background:#111722;color:#b8bfd0;font-size:10px}
+.project-context-select:focus{border-color:#8064ec;outline:0}
+@media(max-width:600px){.project-context-select{max-width:112px}.topbar{padding:0 14px}.topbar-right{gap:8px}.mode-switch button{padding:6px 7px;font-size:9px}.top-help{display:none}}
