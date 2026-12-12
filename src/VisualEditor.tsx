@@ -6,7 +6,7 @@ type PageSettings = { title: string; subtitle: string; button: string; backgroun
 const defaults: PageSettings = { title: 'Build something meaningful.', subtitle: 'Start with a clear idea. Improve it one useful step at a time.', button: 'Explore the project', background: '#0b0d14', accent: '#a78bfa', alignment: 'center' }
 const palettes = [{ name: 'Midnight', background: '#0b0d14', accent: '#a78bfa' }, { name: 'Ocean', background: '#071824', accent: '#5dd6d0' }, { name: 'Forest', background: '#0c1a15', accent: '#8dd7a7' }, { name: 'Light', background: '#f5f6fb', accent: '#6553d8' }]
 
-function escapeHtml(value: string) { return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] || char) }
+function escapeHtml(value: string) { const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }; return value.replace(/[&<>"']/g, char => entities[char] || char) }
 function renderPage(settings: PageSettings) {
   const title = escapeHtml(settings.title)
   const subtitle = escapeHtml(settings.subtitle)
