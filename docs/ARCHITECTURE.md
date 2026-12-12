@@ -6,7 +6,7 @@
 - Browser-local persistence using `localStorage`.
 - Each project has a stable ID and its own file workspace.
 - Visual editor writes HTML into the selected project's `index.html`.
-- Code Studio edits the project's text files.
+- Code Studio edits the project's text files and supports validated project-file import/export with a recovery checkpoint before import.
 - Preview renders the selected project's HTML and CSS in a sandboxed iframe.
 - Backend Studio stores a local schema draft and exports PostgreSQL SQL.
 - Publish Studio stores a launch checklist and exports a standalone HTML file.
