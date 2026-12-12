@@ -51,3 +51,10 @@ test('normalises and bounds table and column identifiers', () => {
   assert.equal(result.ok, true)
   if (result.ok) assert.equal(result.tables[0].name.length, 63)
 })
+
+test('rejects duplicate table and column IDs', () => {
+  const duplicateTableIds = [...schema, { ...schema[0], name: 'orders' }]
+  assert.match(validateSchemaDraft(duplicateTableIds).error, /Table IDs must be unique/)
+  const duplicateColumnIds = [{ ...schema[0], columns: [...schema[0].columns, { ...schema[0].columns[1], name: 'phone' }] }]
+  assert.match(validateSchemaDraft(duplicateColumnIds).error, /Column IDs must be unique/)
+})
