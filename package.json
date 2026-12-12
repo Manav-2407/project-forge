@@ -19,7 +19,7 @@
     "lucide-react": "^0.468.0"
   },
   "devDependencies": {
-    "typescript": "latest",
+    "typescript": "5.9.3",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "@playwright/test": "1.66.0"
