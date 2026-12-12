@@ -31,7 +31,7 @@ From imagination to implementation. Help people turn an idea into an app or webs
 ### Phase 1 — Foundation
 Responsive workspace shell, design system, navigation, project model, browser-local project persistence and documentation. **Prototype foundation is in place.**
 ### Phase 2 — Real project workflow
-Per-project browser-local file storage, editable file explorer, local autosave, file/project export, isolated HTML/CSS preview and automated typecheck/build workflow. **Initial local workflow is implemented; automated file-path safety tests are now included in the quality-check workflow. Cloud persistence, framework compilation and browser-level end-to-end tests remain.** Visual editing, schema planning, static HTML export, local idea briefs and workspace backup/restore are also available as local-only tools.
+Per-project browser-local file storage, editable file explorer, local autosave, file/project export, isolated HTML/CSS preview and automated typecheck/build workflow. **Initial local workflow is implemented; automated file-path and workspace-backup validation tests are now included in the quality-check workflow. Workspace restore validates allowed storage keys and attempts rollback if a write fails. Cloud persistence, framework compilation and browser-level end-to-end tests remain.** Visual editing, schema planning, static HTML export, local idea briefs and workspace backup/restore are also available as local-only tools.
 ### Phase 3 — Intelligence
 AI planning and generation with explicit provider configuration, project context, debugging and explainability. The current AI screen is a clearly labelled non-connected prototype.
 ### Phase 4 — Backend and release
