@@ -1,0 +1,48 @@
+# Project Forge — architecture notes
+
+## Current runtime
+
+- React + TypeScript + Vite frontend.
+- Browser-local persistence using `localStorage`.
+- Each project has a stable ID and its own file workspace.
+- Visual editor writes HTML into the selected project's `index.html`.
+- Code Studio edits the project's text files.
+- Preview renders the selected project's HTML and CSS in a sandboxed iframe.
+- Backend Studio stores a local schema draft and exports PostgreSQL SQL.
+- Publish Studio stores a launch checklist and exports a standalone HTML file.
+- Settings exports and restores a complete JSON workspace backup.
+
+## Browser storage keys
+
+| Key pattern | Purpose |
+| --- | --- |
+| `forge-projects-v1` | Project metadata |
+| `forge-project-files-v1:<projectId>` | Project source files |
+| `forge-visual-settings-v1:<projectId>` | Visual editor settings |
+| `forge-schema-v1:<projectId>` | Database schema draft |
+| `forge-publish-checks-v1:<projectId>` | Release checklist |
+| `forge-project-plan-v1:<projectId>` | Locally generated project brief |
+
+Local storage is not a database, is limited by the browser, and does not sync across devices. Users should export backups before clearing browser data.
+
+## Security boundaries
+
+- Preview runs inside an iframe sandbox.
+- User-supplied HTML and CSS are treated as project content, not trusted application code.
+- SQL identifiers are normalised and quoted before export.
+- Schema export is a draft only; no live database is modified.
+- API keys and private credentials must never be placed in frontend source or committed to Git.
+- Any future server-side AI provider integration must keep credentials on a server-side function, enforce usage limits, and disclose costs before requests are made.
+
+## Production integration sequence
+
+1. Add a real account and cloud persistence layer with per-user ownership and row-level security.
+2. Add project version history, recovery and conflict handling.
+3. Add a server-side AI orchestration layer with explicit provider configuration and transparent usage limits.
+4. Add a real build runner for supported frameworks in an isolated environment.
+5. Add deployment integrations only after users explicitly connect and authorise a hosting provider.
+6. Add monitoring, audit logs, export and deletion workflows.
+
+## Current non-goals
+
+This prototype does not provide multi-user accounts, cloud sync, real AI inference, framework compilation, live database provisioning, custom domains, hosting, or one-click deployment. UI labels and documentation must continue to distinguish local prototype features from production services.
