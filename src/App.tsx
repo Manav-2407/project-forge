@@ -301,11 +301,10 @@ function App() {
           <div className="brand-copy"><strong>forge<span>.</span></strong><small>BUILD STUDIO</small></div>
           <button className="icon-button mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={18} /></button>
         </div>
-        <button className="workspace-switch">
+        <div className="workspace-switch" aria-label="Current workspace">
           <div className="workspace-avatar">M</div>
-          <span><strong>My workspace</strong><small>Personal plan</small></span>
-          <ChevronDown size={15} />
-        </button>
+          <span><strong>My workspace</strong><small>Personal workspace</small></span>
+        </div>
         <button className="create-button" onClick={() => { setSelectedTemplate(''); setShowCreate(true) }}><Plus size={17} /> Create project <span>⌘ K</span></button>
         <nav className="side-nav">
           {grouped.map(group => (
