@@ -9,8 +9,22 @@ function readCheckpoints(projectId: string): Checkpoint[] {
     const raw = localStorage.getItem(`forge-history-v1:${projectId}`)
     const parsed: unknown = raw ? JSON.parse(raw) : []
     if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is Checkpoint => Boolean(item) && typeof item === 'object' && typeof item.id === 'string' && typeof item.label === 'string' && typeof item.createdAt === 'string' && Boolean(item.files) && typeof item.files === 'object' && !Array.isArray(item.files))
+    return parsed.flatMap((item): Checkpoint[] => {
+      if (!item || typeof item !== 'object' || typeof item.id !== 'string' || typeof item.label !== 'string' || typeof item.createdAt !== 'string' || !item.files || typeof item.files !== 'object' || Array.isArray(item.files)) return []
+      const files = Object.fromEntries(Object.entries(item.files as Record<string, unknown>).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
+      return [{ id: item.id, label: item.label.slice(0, 60), createdAt: item.createdAt, files }]
+    }).slice(0, 15)
   } catch { return [] }
+}
+
+function validateProjectPath(path: string): string | null {
+  if (!path) return 'Enter a file path.'
+  if (path.length > 180) return 'File paths must be 180 characters or fewer.'
+  if (/[\\\u0000-\u001f]/.test(path)) return 'Use forward slashes and avoid control characters.'
+  const segments = path.split('/')
+  if (segments.some(segment => !segment || segment === '.' || segment === '..')) return 'Use a valid relative path without empty, . or .. segments.'
+  if (segments.some(segment => ['__proto__', 'prototype', 'constructor'].includes(segment.toLowerCase()))) return 'That file path is reserved.'
+  return null
 }
 
 const starterFiles: ProjectFiles = {
@@ -178,7 +192,10 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   function addFile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const path = newPath.trim().replace(/^\/+/, '')
-    if (!path || files[path]) return
+    const pathError = validateProjectPath(path)
+    if (pathError) { setNotice(pathError); return }
+    if (Object.prototype.hasOwnProperty.call(files, path)) { setNotice('A file already exists at that path.'); return }
+    if (Object.keys(files).some(existing => existing.toLowerCase() === path.toLowerCase())) { setNotice('A file with that path already exists (paths are case-insensitive for portability).'); return }
     setFiles(current => ({ ...current, [path]: '' }))
     setActiveFile(path)
     setNewPath('')
@@ -206,7 +223,7 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
     if (!window.confirm(`Restore “${checkpoint.label}”? Forge will first save your current files as a safety checkpoint.`)) return
     const safetySnapshot: Checkpoint = { id: crypto.randomUUID(), label: `Before restore — ${checkpoint.label}`.slice(0, 60), createdAt: new Date().toISOString(), files: { ...files } }
     setCheckpoints(current => [safetySnapshot, ...current].slice(0, 15))
-    const restored = { ...checkpoint.files }
+    const restored = Object.fromEntries(Object.entries(checkpoint.files).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
     setFiles(restored)
     setActiveFile(restored['index.html'] ? 'index.html' : Object.keys(restored)[0] || '')
     setNotice(`Restored: ${checkpoint.label}`)
