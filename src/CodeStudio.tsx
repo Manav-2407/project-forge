@@ -203,7 +203,9 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   }
 
   function restoreCheckpoint(checkpoint: Checkpoint) {
-    if (!window.confirm(`Restore “${checkpoint.label}”? Your current files will be replaced. Create a checkpoint first if you may need this version later.`)) return
+    if (!window.confirm(`Restore “${checkpoint.label}”? Forge will first save your current files as a safety checkpoint.`)) return
+    const safetySnapshot: Checkpoint = { id: crypto.randomUUID(), label: `Before restore — ${checkpoint.label}`.slice(0, 60), createdAt: new Date().toISOString(), files: { ...files } }
+    setCheckpoints(current => [safetySnapshot, ...current].slice(0, 15))
     const restored = { ...checkpoint.files }
     setFiles(restored)
     setActiveFile(restored['index.html'] ? 'index.html' : Object.keys(restored)[0] || '')
