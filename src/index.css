@@ -166,3 +166,10 @@
 .publish-export strong{font-size:10px}.publish-export p{font-size:9px;color:#8e98aa;margin:4px 0 0}
 .publish-export .primary-button{padding:9px 12px;font-size:10px;white-space:nowrap}
 @media(max-width:700px){.schema-column{grid-template-columns:minmax(80px,1fr) minmax(90px,.8fr) 28px}.schema-column label{font-size:0}.schema-column label input{width:14px;height:14px}.publish-checks{grid-template-columns:1fr}.publish-progress>div:first-child{flex-direction:column;gap:5px}.publish-export{align-items:flex-start;flex-direction:column}.publish-export .primary-button{width:100%;justify-content:center}.schema-add-table{flex-direction:column}}
+
+.project-action-menu{position:absolute;z-index:5;right:10px;top:42px;min-width:145px;padding:5px;border:1px solid #343b4b;border-radius:7px;background:#171d29;box-shadow:0 10px 30px #0008;display:grid;gap:3px}
+.project-action-menu button{padding:8px 9px;border:0;border-radius:4px;background:transparent;text-align:left;color:#c7ccda;font-size:10px}
+.project-action-menu button:hover{background:#252d3c}
+.project-action-menu button.delete-action{color:#e19aa8}
+.project-card{position:relative;cursor:pointer}
+.project-card:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
