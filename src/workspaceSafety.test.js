@@ -56,3 +56,35 @@ test('clamps progress and limits imported display fields', () => {
     assert.equal(result.projects[0].description.length, 1000)
   }
 })
+
+function makeStorage(initial = {}, failValue = '') {
+  const values = new Map(Object.entries(initial))
+  return {
+    get length() { return values.size },
+    key(index) { return [...values.keys()][index] ?? null },
+    getItem(key) { return values.has(key) ? values.get(key) : null },
+    setItem(key, value) {
+      if (value === failValue) throw new Error('Storage quota exceeded')
+      values.set(key, value)
+    },
+    removeItem(key) { values.delete(key) },
+    snapshot() { return Object.fromEntries(values) },
+  }
+}
+
+test('replaces Forge storage entries and preserves unrelated browser data', async () => {
+  const { replaceWorkspaceStorage } = await import('./workspaceSafety.js')
+  const storage = makeStorage({ theme: 'dark', 'forge-old': 'remove-me', 'forge-mode-v1': 'Easy' })
+  const result = replaceWorkspaceStorage(storage, { 'forge-mode-v1': 'Developer', 'forge-projects-v1': '[]' })
+  assert.equal(result.ok, true)
+  assert.deepEqual(storage.snapshot(), { theme: 'dark', 'forge-mode-v1': 'Developer', 'forge-projects-v1': '[]' })
+})
+
+test('rolls back the previous Forge workspace when a storage write fails', async () => {
+  const { replaceWorkspaceStorage } = await import('./workspaceSafety.js')
+  const original = { theme: 'dark', 'forge-projects-v1': '[old]', 'forge-mode-v1': 'Builder' }
+  const storage = makeStorage(original, 'force-failure')
+  const result = replaceWorkspaceStorage(storage, { 'forge-projects-v1': '[new]', 'forge-extra': 'force-failure' })
+  assert.equal(result.ok, false)
+  assert.deepEqual(storage.snapshot(), original)
+})
