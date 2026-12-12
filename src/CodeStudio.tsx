@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { validateProjectPath } from './projectSafety.js'
-import { validateProjectFileExport } from './workspaceSafety.js'
+import { validateProjectFileExport, validateProjectFiles } from './workspaceSafety.js'
 import { Download, FileCode2, FilePlus2, FileText, Folder, History, RotateCcw, Save, Trash2, Upload } from 'lucide-react'
 
 type ProjectFiles = Record<string, string>
@@ -13,8 +13,9 @@ function readCheckpoints(projectId: string): Checkpoint[] {
     if (!Array.isArray(parsed)) return []
     return parsed.flatMap((item): Checkpoint[] => {
       if (!item || typeof item !== 'object' || typeof item.id !== 'string' || typeof item.label !== 'string' || typeof item.createdAt !== 'string' || !item.files || typeof item.files !== 'object' || Array.isArray(item.files)) return []
-      const files = Object.fromEntries(Object.entries(item.files as Record<string, unknown>).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
-      return [{ id: item.id, label: item.label.slice(0, 60), createdAt: item.createdAt, files }]
+      const validation = validateProjectFiles(item.files)
+      if (!validation.ok || !Object.keys(validation.files).length) return []
+      return [{ id: item.id, label: item.label.slice(0, 60), createdAt: item.createdAt, files: validation.files }]
     }).slice(0, 15)
   } catch { return [] }
 }
@@ -99,18 +100,16 @@ function readSavedFiles(projectId: string): ProjectFiles {
       if (legacy) {
         const parsedLegacy: unknown = JSON.parse(legacy)
         if (parsedLegacy && typeof parsedLegacy === 'object' && !Array.isArray(parsedLegacy)) {
-          const entries = Object.entries(parsedLegacy as Record<string, unknown>)
-            .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
-          if (entries.length) return { ...starterFiles, ...Object.fromEntries(entries) }
+          const validation = validateProjectFiles(parsedLegacy)
+          if (validation.ok && Object.keys(validation.files).length) return { ...starterFiles, ...validation.files }
         }
       }
       return starterFiles
     }
     const parsed: unknown = JSON.parse(saved)
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      const entries = Object.entries(parsed as Record<string, unknown>)
-        .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
-      if (entries.length) return Object.fromEntries(entries)
+      const validation = validateProjectFiles(parsed)
+      if (validation.ok && Object.keys(validation.files).length) return validation.files
     }
   } catch {
     // Fall back to the starter workspace if saved data cannot be read.
@@ -228,6 +227,11 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
 
   function restoreCheckpoint(checkpoint: Checkpoint) {
     if (!window.confirm(`Restore “${checkpoint.label}”? Forge will first save your current files as a safety checkpoint.`)) return
+    const restoredValidation = validateProjectFiles(checkpoint.files)
+    if (!restoredValidation.ok || !Object.keys(restoredValidation.files).length) {
+      setNotice('This checkpoint contains invalid project files and cannot be restored.')
+      return
+    }
     const safetySnapshot: Checkpoint = { id: crypto.randomUUID(), label: `Before restore — ${checkpoint.label}`.slice(0, 60), createdAt: new Date().toISOString(), files: { ...files } }
     const nextCheckpoints = [safetySnapshot, ...checkpoints].slice(0, 15)
     try {
@@ -237,7 +241,7 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
       return
     }
     setCheckpoints(nextCheckpoints)
-    const restored = Object.fromEntries(Object.entries(checkpoint.files).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
+    const restored = restoredValidation.files
     setFiles(restored)
     setActiveFile(restored['index.html'] ? 'index.html' : Object.keys(restored)[0] || '')
     setNotice(`Restored: ${checkpoint.label}`)
