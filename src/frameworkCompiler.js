@@ -39,9 +39,12 @@ export function compileFrameworkFiles(files) {
       fileName: file,
       reportDiagnostics: true,
       compilerOptions: {
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.ESNext,
-        jsx: ts.JsxEmit.ReactJSX,
+        target: 9, // TypeScript ScriptTarget.ES2022
+
+        module: 99, // TypeScript ModuleKind.ESNext
+
+        jsx: 4, // TypeScript JsxEmit.ReactJSX
+
         jsxImportSource: 'react',
         sourceMap: false,
         inlineSourceMap: false,
@@ -49,7 +52,7 @@ export function compileFrameworkFiles(files) {
       },
     })
     for (const item of result.diagnostics || []) {
-      const position = item.start == null ? null : ts.getLineAndCharacterOfPosition(ts.createSourceFile(file, source, ts.ScriptTarget.Latest), item.start)
+      const position = item.start == null ? null : ts.getLineAndCharacterOfPosition(ts.createSourceFile(file, source, 99), item.start)
       diagnostics.push({
         file,
         line: position ? position.line + 1 : 0,
@@ -57,7 +60,7 @@ export function compileFrameworkFiles(files) {
         message: diagnosticMessage(item),
       })
     }
-    if (!(result.diagnostics || []).some(item => item.category === ts.DiagnosticCategory.Error)) {
+    if (!(result.diagnostics || []).some(item => item.category === 1)) {
       outputs.push({ path: outputPath(file), content: result.outputText })
     }
   }
