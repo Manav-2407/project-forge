@@ -105,12 +105,12 @@ function App() {
 
   const filteredProjects = useMemo(() => { const filtered = projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())); if (sortOrder === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name)); if (sortOrder === 'progress') filtered.sort((a, b) => b.progress - a.progress); return filtered }, [projects, query, sortOrder])
 
-  function templateFiles(title: string) {
+  function templateFiles(title: string, description = '') {
     const isPortfolio = title.toLowerCase().includes('portfolio')
     const isDashboard = title.toLowerCase().includes('dashboard')
     const isAi = title.toLowerCase().includes('ai')
     const heading = isPortfolio ? 'A collection of work worth sharing.' : isDashboard ? 'Your work, in one clear view.' : isAi ? 'A calmer way to work with AI.' : 'A better way to bring your idea to life.'
-    const subtitle = isPortfolio ? 'Selected projects, thoughtful process, and the details behind each result.' : isDashboard ? 'See what matters, understand your progress, and decide what comes next.' : isAi ? 'Bring your tools, ideas and workflows together in one focused workspace.' : 'Everything you need to get started, thoughtfully organised in one place.'
+    const subtitle = description || (isPortfolio ? 'Selected projects, thoughtful process, and the details behind each result.' : isDashboard ? 'See what matters, understand your progress, and decide what comes next.' : isAi ? 'Bring your tools, ideas and workflows together in one focused workspace.' : 'Everything you need to get started, thoughtfully organised in one place.')
     const accent = isPortfolio ? '#60a5fa' : isDashboard ? '#a78bfa' : isAi ? '#5eead4' : '#a78bfa'
     const background = '#0b0d14'
     const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;')
@@ -142,7 +142,7 @@ function App() {
   function createProject() {
     if (!projectName.trim()) return
     const id = crypto.randomUUID()
-    try { localStorage.setItem(`forge-project-files-v1:${id}`, JSON.stringify(templateFiles(selectedTemplate || projectName.trim()))) } catch { /* The workspace still opens if browser storage is unavailable. */ }
+    try { localStorage.setItem(`forge-project-files-v1:${id}`, JSON.stringify(templateFiles(selectedTemplate || projectName.trim(), projectIdea.trim()))) } catch { /* The workspace still opens if browser storage is unavailable. */ }
     setProjects(current => [{ id, name: projectName.trim(), description: projectIdea.trim() || 'A new project, ready to take shape', kind: 'Web app', updated: 'Just created', initials: projectName.trim().charAt(0).toUpperCase(), tone: 'violet', progress: 8 }, ...current])
     setSelectedProjectId(id)
     setProjectName('')
