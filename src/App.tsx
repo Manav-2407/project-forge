@@ -204,6 +204,8 @@ function App() {
       }
       localStorage.setItem('forge-projects-v1', JSON.stringify(importedProjects))
       setProjects(importedProjects)
+      const restoredMode = (backup.storage as Record<string, unknown>)['forge-mode-v1']
+      if (restoredMode === 'Easy' || restoredMode === 'Builder' || restoredMode === 'Developer') setMode(restoredMode)
       setSelectedProjectId(importedProjects[0]?.id || '')
       setActive('Overview')
       window.alert('Workspace backup restored.')
