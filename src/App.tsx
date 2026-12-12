@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { validateWorkspaceBackup } from './workspaceSafety.js'
+import { replaceWorkspaceStorage, validateWorkspaceBackup } from './workspaceSafety.js'
 import CodeStudio from './CodeStudio'
 import ProjectPreview from './ProjectPreview'
 import VisualEditor from './VisualEditor'
@@ -185,28 +185,8 @@ function App() {
       if (!validation.ok) throw new Error(validation.error)
       if (!window.confirm('Restore this backup? Existing Forge projects and local settings in this browser will be replaced.')) return
 
-      const previousStorage = Object.fromEntries(
-        Object.keys(localStorage)
-          .filter(key => key.startsWith('forge-'))
-          .flatMap(key => {
-            const value = localStorage.getItem(key)
-            return value === null ? [] : [[key, value]]
-          }),
-      )
-      try {
-        for (const [key, value] of Object.entries(validation.storage)) localStorage.setItem(key, value)
-        for (const key of Object.keys(previousStorage)) {
-          if (!Object.prototype.hasOwnProperty.call(validation.storage, key)) localStorage.removeItem(key)
-        }
-      } catch {
-        try {
-          for (const key of Object.keys(localStorage)) if (key.startsWith('forge-')) localStorage.removeItem(key)
-          for (const [key, value] of Object.entries(previousStorage)) localStorage.setItem(key, value)
-        } catch {
-          // The browser may be out of storage; preserve the original failure message below.
-        }
-        throw new Error('The backup could not fit in this browser’s storage. Your previous workspace has been restored where possible.')
-      }
+      const restoreResult = replaceWorkspaceStorage(localStorage, validation.storage)
+      if (!restoreResult.ok) throw new Error('The backup could not fit in this browser’s storage. Your previous workspace has been restored where possible.')
 
       const importedProjects: Project[] = validation.projects
       setProjects(importedProjects)
