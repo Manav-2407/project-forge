@@ -88,3 +88,22 @@ test('rolls back the previous Forge workspace when a storage write fails', async
   assert.equal(result.ok, false)
   assert.deepEqual(storage.snapshot(), original)
 })
+
+test('rejects unsafe project file paths and oversized file collections', () => {
+  const unsafe = { '../escape.html': '<h1>no</h1>' }
+  assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-project-files-v1:project_1': JSON.stringify(unsafe) } })).error, /unsafe file path/)
+  const huge = { 'index.html': 'x'.repeat(2 * 1024 * 1024 + 1) }
+  assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-project-files-v1:project_1': JSON.stringify(huge) } })).error, /too large/)
+})
+
+test('rejects malformed SQL schema and visual settings in backups', () => {
+  const badSchema = [{ id: 't', name: 'users', columns: [] }]
+  assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-schema-v1:project_1': JSON.stringify(badSchema) } })).error, /columns/)
+  const badVisual = { title: 'Hello', background: 'red; background-image:url(https://example.invalid)' }
+  assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-visual-settings-v1:project_1': JSON.stringify(badVisual) } })).error, /visual editor/)
+})
+
+test('rejects malformed history and publish checklist data', () => {
+  assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-history-v1:project_1': JSON.stringify([{ id: '1', label: 'bad', createdAt: 'now', files: { '../bad': 'x' } }]) } })).error, /checkpoint contains invalid files/)
+  assert.match(validateWorkspaceBackup(validBackup({ storage: { 'forge-publish-checks-v1:project_1': '[true,false]' } })).error, /checklist/)
+})
