@@ -116,3 +116,10 @@ test('accepts valid project exports and rejects unsupported or unsafe exports', 
   assert.match(validateProjectFileExport({ ...valid, files: { '../private.txt': 'x' } }).error, /unsafe file path/)
   assert.match(validateProjectFileExport({ ...valid, files: {} }).error, /contains no files/)
 })
+
+test('validates raw project file maps before local restore', async () => {
+  const { validateProjectFiles } = await import('./workspaceSafety.js')
+  assert.equal(validateProjectFiles({ 'index.html': '<h1>Safe</h1>' }).ok, true)
+  assert.match(validateProjectFiles({ '../outside.html': 'x' }).error, /unsafe file path/)
+  assert.match(validateProjectFiles({ 'Page.tsx': 'a', 'page.tsx': 'b' }).error, /duplicate file paths/)
+})
