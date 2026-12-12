@@ -156,6 +156,7 @@ function App() {
   function createProject() {
     const name = projectName.trim()
     if (!name) return
+    if (projects.length >= 100) { window.alert('A workspace can contain up to 100 projects. Export a backup before removing projects to make room.'); return }
     const id = crypto.randomUUID()
     const filesKey = `forge-project-files-v1:${id}`
     const newProject: Project = {
@@ -200,13 +201,19 @@ function App() {
       window.alert('Browser storage could not be read. Try exporting individual projects from Code Studio.')
       return
     }
-    const backup = { format: 'project-forge-workspace-backup', version: 1, exportedAt: new Date().toISOString(), projects, storage }
+    const candidate = { format: 'project-forge-workspace-backup', version: 1, exportedAt: new Date().toISOString(), projects, storage }
+    const validation = validateWorkspaceBackup(candidate)
+    if (!validation.ok) {
+      window.alert('Forge could not create a restorable backup: ' + validation.error + ' Fix the affected project data and try again.')
+      return
+    }
+    const backup = { ...candidate, projects: validation.projects, storage: validation.storage }
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }))
     const anchor = document.createElement('a')
     anchor.href = url
     anchor.download = 'project-forge-workspace-backup.json'
     anchor.click()
-    URL.revokeObjectURL(url)
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   async function importWorkspace(file: File) {
