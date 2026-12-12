@@ -179,11 +179,19 @@ function App() {
       if (backup.format !== 'project-forge-workspace-backup' || !Array.isArray(backup.projects) || !backup.storage || typeof backup.storage !== 'object' || Array.isArray(backup.storage)) {
         throw new Error('This file is not a valid Forge workspace backup.')
       }
-      const importedProjects = backup.projects.filter((item): item is Project => {
-        if (!item || typeof item !== 'object') return false
-        const candidate = item as Partial<Project>
-        return typeof candidate.id === 'string' && typeof candidate.name === 'string'
-      })
+      const importedProjects: Project[] = backup.projects
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
+        .filter(item => typeof item.id === 'string' && typeof item.name === 'string')
+        .map(item => ({
+          id: item.id as string,
+          name: item.name as string,
+          description: typeof item.description === 'string' ? item.description : '',
+          kind: typeof item.kind === 'string' ? item.kind : 'Web app',
+          updated: typeof item.updated === 'string' ? item.updated : 'Restored backup',
+          initials: typeof item.initials === 'string' ? item.initials : (item.name as string).charAt(0).toUpperCase(),
+          tone: typeof item.tone === 'string' ? item.tone : 'violet',
+          progress: typeof item.progress === 'number' ? Math.max(0, Math.min(100, item.progress)) : 0,
+        }))
       if (!importedProjects.length && backup.projects.length) throw new Error('No valid projects were found in this backup.')
       if (!window.confirm('Restore this backup? Existing Forge projects and local settings in this browser will be replaced.')) return
       for (const key of Object.keys(localStorage)) if (key.startsWith('forge-')) localStorage.removeItem(key)
@@ -288,7 +296,7 @@ function App() {
 
           {active === 'Settings' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> WORKSPACE PREFERENCES</div><h1>Workspace <span>settings.</span></h1><p>Protect your work and manage the data stored in this browser.</p></div><div className="settings-layout"><div className="settings-card"><div className="settings-card-icon"><ShieldCheck size={18}/></div><div><h2>Local workspace backup</h2><p>Export your projects, source files, visual settings, schema drafts and release checklist into one portable JSON backup.</p><button className="primary-button" onClick={exportWorkspace}><ArrowUpRight size={15}/> Export workspace backup</button></div></div><div className="settings-card"><div className="settings-card-icon"><Database size={18}/></div><div><h2>Restore a backup</h2><p>Import a previous Forge backup. This replaces the current local Forge workspace after confirmation.</p><label className="secondary-button settings-import">Choose backup file<input type="file" accept="application/json,.json" onChange={event => { const file = event.target.files?.[0]; if (file) void importWorkspace(file); event.currentTarget.value = '' }}/></label></div></div><div className="settings-card"><div className="settings-card-icon"><ShieldCheck size={18}/></div><div><h2>Data and privacy</h2><p>Forge currently stores project data in this browser only. No Forge account, cloud database, analytics or billing service is connected.</p><div className="settings-facts"><span><b>{projects.length}</b> projects</span><span><b>{Object.keys(localStorage).filter(key => key.startsWith('forge-')).length}</b> local data entries</span><span><b>Device only</b> storage scope</span></div></div></div></div><p className="prototype-note"><ShieldCheck size={13}/> Keep a backup before clearing browser data or moving to another device.</p></section>}
 
-          {false && active === 'Settings' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> PROJECT WORKSPACE</div><h1>{active.split(' ')[0]} <span>{active.split(' ').slice(1).join(' ')}.</span></h1><p>{active === 'Visual editor' ? 'Shape layouts and refine the experience.' : active === 'Backend studio' ? 'Plan the services behind your product.' : active === 'Publish studio' ? 'Get your project ready for the world.' : 'Manage your workspace preferences.'}</p></div><div className="coming-card"><div className="coming-icon"><Box size={24} /></div><span className="coming-tag">FOUNDATION PHASE</span><h2>{active} is being built.</h2><p>This area is part of the Forge roadmap. We're building the foundations first, so each tool works reliably rather than just looking finished.</p><div className="coming-checks"><span><Check size={14} /> Workspace shell</span><span><Check size={14} /> Navigation and modes</span><span><Clock3 size={14} /> Functional tools in progress</span></div><button className="secondary-button" onClick={() => setActive('Overview')}>Back to overview <ArrowRight size={15} /></button></div></section>}
+
         </div>
         <footer className="footer"><span>FORGE <b>●</b> EARLY FOUNDATION</span><span>From imagination to implementation.</span><a href="https://github.com/Manav-2407/project-forge" target="_blank" rel="noreferrer">Open source workspace <ArrowUpRight size={12} /></a></footer>
       </main>
