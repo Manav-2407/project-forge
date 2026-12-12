@@ -78,7 +78,18 @@ Describe your project, edit the source files, and export your work when you're r
 function readSavedFiles(projectId: string): ProjectFiles {
   try {
     const saved = localStorage.getItem(`forge-project-files-v1:${projectId}`)
-    if (!saved) return starterFiles
+    if (!saved) {
+      const legacy = projectId === 'northstar' ? localStorage.getItem('forge-code-files-v1') : null
+      if (legacy) {
+        const parsedLegacy: unknown = JSON.parse(legacy)
+        if (parsedLegacy && typeof parsedLegacy === 'object' && !Array.isArray(parsedLegacy)) {
+          const entries = Object.entries(parsedLegacy as Record<string, unknown>)
+            .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+          if (entries.length) return { ...starterFiles, ...Object.fromEntries(entries) }
+        }
+      }
+      return starterFiles
+    }
     const parsed: unknown = JSON.parse(saved)
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       const entries = Object.entries(parsed as Record<string, unknown>)
@@ -120,8 +131,9 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   const [notice, setNotice] = useState('All changes are saved locally in this browser.')
 
   useEffect(() => {
-    setFiles(readSavedFiles(projectId))
-    setActiveFile('index.html')
+    const nextFiles = readSavedFiles(projectId)
+    setFiles(nextFiles)
+    setActiveFile(nextFiles['index.html'] ? 'index.html' : Object.keys(nextFiles)[0] || '')
   }, [projectId])
 
   useEffect(() => {
