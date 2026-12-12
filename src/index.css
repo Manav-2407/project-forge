@@ -14,6 +14,8 @@
 .code-status-divider{color:#454d5e}
 .code-toolbar-actions,.code-bottom-actions>div{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .code-toolbar .primary-button,.code-toolbar .secondary-button,.new-file-form .primary-button,.new-file-form .secondary-button{padding:8px 10px;font-size:10px}
+.code-import{position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.code-import input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .new-file-form{padding:12px 15px;display:flex;align-items:center;gap:9px;background:#171c28;border-bottom:1px solid #292f3e}
 .new-file-form label{font-size:10px;color:#9ba3b3}
 .new-file-form input{flex:1;min-width:0;height:34px;border:1px solid #343b4b;background:#0d1119;color:#e7e9f2;border-radius:6px;padding:0 10px;font-size:10px}
@@ -50,7 +52,7 @@
 @media(max-width:760px){
  .code-toolbar{align-items:flex-start;flex-direction:column}
  .code-toolbar-actions{width:100%}
- .code-toolbar-actions button{flex:1}
+ .code-toolbar-actions button,.code-toolbar-actions .code-import{flex:1;justify-content:center}
  .code-workspace{grid-template-columns:135px minmax(0,1fr);min-height:420px}
  .file-explorer-heading{padding:0 8px;gap:5px;font-size:8px}
  .file-explorer-heading span{font-size:7px}
