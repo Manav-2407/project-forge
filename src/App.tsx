@@ -71,16 +71,17 @@ function App() {
       return parsed
         .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null && !Array.isArray(item))
         .map((project, index) => {
-          const name = typeof project.name === 'string' ? project.name : 'Untitled project'
+          const name = typeof project.name === 'string' ? project.name.slice(0, 120) : 'Untitled project'
+          const fallbackId = `legacy-${index}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
           return {
-            id: typeof project.id === 'string' ? project.id : `legacy-${index}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+            id: typeof project.id === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(project.id) ? project.id : fallbackId,
             name,
-            description: typeof project.description === 'string' ? project.description : '',
-            kind: typeof project.kind === 'string' ? project.kind : 'Web app',
-            updated: typeof project.updated === 'string' ? project.updated : 'Saved locally',
-            initials: typeof project.initials === 'string' ? project.initials : name.charAt(0).toUpperCase(),
-            tone: typeof project.tone === 'string' ? project.tone : 'violet',
-            progress: typeof project.progress === 'number' ? project.progress : 0,
+            description: typeof project.description === 'string' ? project.description.slice(0, 1000) : '',
+            kind: typeof project.kind === 'string' ? project.kind.slice(0, 40) : 'Web app',
+            updated: typeof project.updated === 'string' ? project.updated.slice(0, 80) : 'Saved locally',
+            initials: typeof project.initials === 'string' ? project.initials.slice(0, 4) : name.charAt(0).toUpperCase(),
+            tone: typeof project.tone === 'string' && /^[a-z-]{1,24}$/.test(project.tone) ? project.tone : 'violet',
+            progress: typeof project.progress === 'number' && Number.isFinite(project.progress) ? Math.max(0, Math.min(100, project.progress)) : 0,
           }
         })
     } catch {
@@ -156,6 +157,8 @@ function App() {
   function createProject() {
     const name = projectName.trim()
     if (!name) return
+    if (name.length > 120) { window.alert('Project names must be 120 characters or fewer.'); return }
+    if (projectIdea.length > 1000) { window.alert('Project descriptions must be 1,000 characters or fewer.'); return }
     if (projects.length >= 100) { window.alert('A workspace can contain up to 100 projects. Export a backup before removing projects to make room.'); return }
     const id = crypto.randomUUID()
     const filesKey = `forge-project-files-v1:${id}`
@@ -363,7 +366,7 @@ function App() {
 
           {active === 'Forge AI' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR BUILD PARTNER</div><h1>Forge <span>AI.</span></h1><p>Think it through. Shape the plan. Build with purpose.</p></div><div className="assistant-layout"><div className="chat-panel"><div className="chat-header"><div className="assistant-avatar"><Sparkles size={18} /></div><div><strong>Forge assistant</strong><small><span className="status-dot" /> Local planning mode</small></div><span className="chat-model">PROJECT PLANNER</span></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>{message.role === 'assistant' && <div className="message-avatar"><Sparkles size={14} /></div>}<div className="message-bubble">{message.text}</div></div>)}</div><div className="chat-input-wrap"><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt() } }} placeholder="Describe what you want to create..." rows={2} /><div className="chat-input-bottom"><span>Enter to send · Shift + Enter for a new line</span><button onClick={sendPrompt} disabled={!prompt.trim()} aria-label="Send message"><ArrowUpRight size={17} /></button></div></div><p className="prototype-note"><ShieldCheck size={13} /> Local planning helper. No AI API call or external service is connected.</p></div><aside className="plan-panel"><div className="plan-panel-icon"><Activity size={19} /></div><h3>Build with clarity.</h3><p>A strong project begins with a clear problem. Use these prompts to shape your thinking.</p><div className="prompt-suggestions">{['Who is this for, and what do they need?','What is the one thing it must do brilliantly?','What would a useful first version include?'].map(item => <button key={item} onClick={() => setPrompt(item)}>{item}<ArrowUpRight size={14} /></button>)}</div></aside></div></section>}
 
-          {active === 'New project' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> START SOMETHING NEW</div><h1>New <span>project.</span></h1><p>Give your idea a name. The rest can evolve as you build.</p></div><div className="form-card"><label>Project name<input value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="e.g. My next big idea" /></label><label>What are you making?<textarea value={projectIdea} onChange={e => setProjectIdea(e.target.value)} placeholder="A short description of your app or website..." rows={4} /></label><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create workspace <ArrowRight size={16} /></button><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></section>}
+          {active === 'New project' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> START SOMETHING NEW</div><h1>New <span>project.</span></h1><p>Give your idea a name. The rest can evolve as you build.</p></div><div className="form-card"><label>Project name<input value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="e.g. My next big idea" /></label><label>What are you making?<textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A short description of your app or website..." rows={4} /></label><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create workspace <ArrowRight size={16} /></button><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></section>}
 
           {active === 'Backend studio' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> DATA MODEL WORKSPACE</div><h1>Backend <span>studio.</span></h1><p>Design your database tables and export a PostgreSQL schema draft.</p></div><BackendStudio key={selectedProjectId} projectId={selectedProjectId} projectName={projects.find(project => project.id === selectedProjectId)?.name || 'Untitled project'} /></section>}
 
@@ -384,7 +387,7 @@ function App() {
         <footer className="footer"><span>FORGE <b>●</b> EARLY FOUNDATION</span><span>From imagination to implementation.</span><a href="https://github.com/Manav-2407/project-forge" target="_blank" rel="noreferrer">Open source workspace <ArrowUpRight size={12} /></a></footer>
       </main>
 
-      {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { setShowCreate(false); setSelectedTemplate('') } }}><div className="create-modal"><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button className="icon-button" onClick={() => { setShowCreate(false); setSelectedTemplate('') }} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" onKeyDown={e => { if (e.key === 'Enter') createProject() }} /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button className="secondary-button" onClick={() => setShowCreate(false)}>Cancel</button><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></div>}
+      {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { setShowCreate(false); setSelectedTemplate('') } }}><div className="create-modal"><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button className="icon-button" onClick={() => { setShowCreate(false); setSelectedTemplate('') }} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" onKeyDown={e => { if (e.key === 'Enter') createProject() }} /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button className="secondary-button" onClick={() => setShowCreate(false)}>Cancel</button><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></div>}
     </div>
   )
 }
