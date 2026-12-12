@@ -55,7 +55,7 @@ function App() {
       return starterProjects
     }
   })
-  const [selectedProjectId, setSelectedProjectId] = useState('northstar')
+  const [selectedProjectId, setSelectedProjectId] = useState(() => projects[0]?.id ?? 'northstar')
   const [mobileNav, setMobileNav] = useState(false)
   const [prompt, setPrompt] = useState('')
   const [messages, setMessages] = useState<{ role: 'assistant' | 'user'; text: string }[]>([
