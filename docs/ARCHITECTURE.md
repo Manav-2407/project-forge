@@ -29,7 +29,9 @@ Local storage is not a database, is limited by the browser, and does not sync ac
 
 - Preview runs inside an iframe sandbox.
 - User-supplied HTML and CSS are treated as project content, not trusted application code.
-- SQL identifiers are normalised and quoted before export.
+- SQL identifiers are normalised and quoted before export; schema drafts are validated for supported types, duplicate names and primary-key consistency.
+- Workspace restore validates project file paths, file sizes, visual settings, schema drafts, release checklist values and checkpoint contents before replacing local data.
+- Workspace restore uses a tested rollback helper to recover the previous Forge-owned browser storage entries if a write fails.
 - Schema export is a draft only; no live database is modified.
 - API keys and private credentials must never be placed in frontend source or committed to Git.
 - Any future server-side AI provider integration must keep credentials on a server-side function, enforce usage limits, and disclose costs before requests are made.
