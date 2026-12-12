@@ -8,7 +8,7 @@
 4. Choose **Download HTML**.
 5. Open the downloaded file locally to inspect it before sharing.
 
-The export combines the project's `index.html` and `styles.css` into one standalone HTML file.
+The export combines the project's `index.html` and `styles.css` into one standalone HTML file with local CSS and classic JavaScript bundled.
 
 ## What this export supports
 
