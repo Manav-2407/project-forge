@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-Code Studio stores edits in the current browser's local storage. Use its export controls to keep a portable copy; local changes do not sync between devices.
+Code Studio stores edits in the current browser's local storage. Use Code Studio to export project files or Settings to export and restore a complete workspace backup; local changes do not sync between devices.
 
 ## Principles
 
