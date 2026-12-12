@@ -1,4 +1,5 @@
-import ts from 'typescript'
+import * as tsModule from 'typescript'
+const ts = tsModule.default ?? tsModule
 
 const MAX_FILES = 100
 const MAX_SOURCE_BYTES = 2 * 1024 * 1024
