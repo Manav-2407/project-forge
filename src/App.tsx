@@ -209,8 +209,61 @@ function App() {
   }
 
   function sendPrompt() {
-    if (!prompt.trim()) return
-    setMessages(current => [...current, { role: 'user', text: prompt.trim() }, { role: 'assistant', text: "I've captured your idea. The guided project-planning experience is part of the next build phase; this prototype doesn't generate or deploy code yet. For now, break the idea into its audience, core problem, and first three features." }])
+    const idea = prompt.trim()
+    if (!idea) return
+    const audienceMatch = idea.match(/\\bfor\\s+([^,.!?]+)/i)
+    const audience = audienceMatch?.[1]?.trim() || 'the people who experience this problem'
+    const lower = idea.toLowerCase()
+    const productType = lower.includes('website') ? 'Website' : lower.includes('mobile') ? 'Mobile app' : 'Web application'
+    const plan = [
+      '# Project brief',
+      '',
+      `**Idea:** ${idea}`,
+      `**Suggested format:** ${productType}`,
+      `**Primary audience:** ${audience}`,
+      '',
+      '## Product objective',
+      `Create a clear, dependable first version that helps ${audience} solve the main problem described above.`,
+      '',
+      '## MVP feature set',
+      '1. **Welcome and onboarding** — explain the value and help a new user get started.',
+      '2. **Core workflow** — make the main task easy to complete from beginning to end.',
+      '3. **Personal workspace** — let users review, update and organise their work.',
+      '4. **Useful feedback** — show clear success, empty, loading and error states.',
+      '5. **Settings and data controls** — make preferences, export and deletion understandable.',
+      '',
+      '## Suggested first screens',
+      '- Home / landing page',
+      '- Main dashboard',
+      '- Core task or editor screen',
+      '- Details / history screen',
+      '- Settings and help',
+      '',
+      '## Build sequence',
+      '1. Confirm the user and the exact problem.',
+      '2. Sketch the core workflow before adding secondary features.',
+      '3. Build the smallest useful version with sample data.',
+      '4. Test the workflow on desktop and mobile.',
+      '5. Add authentication and cloud storage only when the product needs them.',
+      '',
+      '## Decisions to validate',
+      '- What is the single most important action a user must complete?',
+      '- What information must be saved?',
+      '- Which features can wait until after the first useful release?',
+      '',
+      '> This starter brief was generated locally from your prompt. It is not an AI model response and has not been sent to an external service.'
+    ].join('\\n')
+    setMessages(current => [...current, { role: 'user', text: idea }, { role: 'assistant', text: plan }])
+    try {
+      localStorage.setItem(`forge-project-plan-v1:${selectedProjectId}`, plan)
+      const filesKey = `forge-project-files-v1:${selectedProjectId}`
+      const raw = localStorage.getItem(filesKey)
+      const files = raw ? JSON.parse(raw) as Record<string, string> : {}
+      files['PROJECT-PLAN.md'] = plan
+      localStorage.setItem(filesKey, JSON.stringify(files))
+    } catch {
+      // The plan remains visible in the chat even if browser storage is unavailable.
+    }
     setPrompt('')
   }
 
@@ -278,7 +331,7 @@ function App() {
             <div className="bottom-grid"><div className="section-heading compact"><div><h2>Explore the studio</h2><p>Tools to take your idea further.</p></div></div><div className="studio-grid"><button onClick={() => setActive('Templates')}><div className="studio-icon purple"><Blocks size={18} /></div><span><strong>Template library</strong><small>Start with a foundation</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Code studio')}><div className="studio-icon blue"><FileCode2 size={18} /></div><span><strong>Code studio</strong><small>Explore your source files</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Publish studio')}><div className="studio-icon green"><Globe2 size={18} /></div><span><strong>Publish studio</strong><small>Prepare for launch</small></span><ArrowUpRight size={15} /></button></div></div>
           </section>}
 
-          {active === 'Forge AI' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR BUILD PARTNER</div><h1>Forge <span>AI.</span></h1><p>Think it through. Shape the plan. Build with purpose.</p></div><div className="assistant-layout"><div className="chat-panel"><div className="chat-header"><div className="assistant-avatar"><Sparkles size={18} /></div><div><strong>Forge assistant</strong><small><span className="status-dot" /> Prototype mode</small></div><span className="chat-model">IDEA PARTNER</span></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>{message.role === 'assistant' && <div className="message-avatar"><Sparkles size={14} /></div>}<div className="message-bubble">{message.text}</div></div>)}</div><div className="chat-input-wrap"><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt() } }} placeholder="Describe what you want to create..." rows={2} /><div className="chat-input-bottom"><span>Enter to send · Shift + Enter for a new line</span><button onClick={sendPrompt} disabled={!prompt.trim()} aria-label="Send message"><ArrowUpRight size={17} /></button></div></div><p className="prototype-note"><ShieldCheck size={13} /> This is a local UI prototype. No AI service is connected.</p></div><aside className="plan-panel"><div className="plan-panel-icon"><Activity size={19} /></div><h3>Build with clarity.</h3><p>A strong project begins with a clear problem. Use these prompts to shape your thinking.</p><div className="prompt-suggestions">{['Who is this for, and what do they need?','What is the one thing it must do brilliantly?','What would a useful first version include?'].map(item => <button key={item} onClick={() => setPrompt(item)}>{item}<ArrowUpRight size={14} /></button>)}</div></aside></div></section>}
+          {active === 'Forge AI' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR BUILD PARTNER</div><h1>Forge <span>AI.</span></h1><p>Think it through. Shape the plan. Build with purpose.</p></div><div className="assistant-layout"><div className="chat-panel"><div className="chat-header"><div className="assistant-avatar"><Sparkles size={18} /></div><div><strong>Forge assistant</strong><small><span className="status-dot" /> Local planning mode</small></div><span className="chat-model">PROJECT PLANNER</span></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>{message.role === 'assistant' && <div className="message-avatar"><Sparkles size={14} /></div>}<div className="message-bubble">{message.text}</div></div>)}</div><div className="chat-input-wrap"><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt() } }} placeholder="Describe what you want to create..." rows={2} /><div className="chat-input-bottom"><span>Enter to send · Shift + Enter for a new line</span><button onClick={sendPrompt} disabled={!prompt.trim()} aria-label="Send message"><ArrowUpRight size={17} /></button></div></div><p className="prototype-note"><ShieldCheck size={13} /> Local planning helper. No AI API call or external service is connected.</p></div><aside className="plan-panel"><div className="plan-panel-icon"><Activity size={19} /></div><h3>Build with clarity.</h3><p>A strong project begins with a clear problem. Use these prompts to shape your thinking.</p><div className="prompt-suggestions">{['Who is this for, and what do they need?','What is the one thing it must do brilliantly?','What would a useful first version include?'].map(item => <button key={item} onClick={() => setPrompt(item)}>{item}<ArrowUpRight size={14} /></button>)}</div></aside></div></section>}
 
           {active === 'New project' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> START SOMETHING NEW</div><h1>New <span>project.</span></h1><p>Give your idea a name. The rest can evolve as you build.</p></div><div className="form-card"><label>Project name<input value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="e.g. My next big idea" /></label><label>What are you making?<textarea value={projectIdea} onChange={e => setProjectIdea(e.target.value)} placeholder="A short description of your app or website..." rows={4} /></label><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create workspace <ArrowRight size={16} /></button><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></section>}
 
