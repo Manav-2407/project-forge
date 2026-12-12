@@ -120,3 +120,22 @@ test('rejects an invalid workspace backup without changing existing projects', a
   await expect(page.locator('.project-context-select')).toContainText('Luma Studio')
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').length)).toBe(2)
 })
+
+test('previews linked local CSS and JavaScript without network access', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const projectId = (document.querySelector('.project-context-select') as HTMLSelectElement).value
+    const files = {
+      'index.html': '<!doctype html><html><head><link rel="stylesheet" href="styles.css"></head><body><h1 id="headline">Before script</h1><script src="app.js"></script></body></html>',
+      'styles.css': '#headline { color: rgb(12, 34, 56); }',
+      'app.js': "document.getElementById('headline').textContent = 'Local script ran'",
+    }
+    localStorage.setItem(`forge-project-files-v1:${projectId}`, JSON.stringify(files))
+  })
+  await page.getByRole('button', { name: 'Live preview', exact: true }).click()
+  const frame = page.frameLocator('iframe.preview-frame')
+  await expect(frame.locator('#headline')).toHaveText('Local script ran')
+  await expect(frame.locator('#headline')).toHaveCSS('color', 'rgb(12, 34, 56)')
+  const csp = await frame.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
+  expect(csp).toContain("connect-src 'none'")
+})
