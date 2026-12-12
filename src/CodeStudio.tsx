@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { validateProjectPath } from './projectSafety.js'
+import { compileFrameworkFiles, type FrameworkCompileResult } from './frameworkCompiler.js'
 import { validateProjectFileExport, validateProjectFiles } from './workspaceSafety.js'
 import { Download, FileCode2, FilePlus2, FileText, Folder, History, RotateCcw, Save, Trash2, Upload } from 'lucide-react'
 
@@ -147,6 +148,8 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>(() => readCheckpoints(projectId))
   const [showHistory, setShowHistory] = useState(false)
   const [checkpointLabel, setCheckpointLabel] = useState('')
+  const [buildResult, setBuildResult] = useState<FrameworkCompileResult | null>(null)
+  const [isCompiling, setIsCompiling] = useState(false)
 
   useEffect(() => {
     const nextFiles = readSavedFiles(projectId)
@@ -247,6 +250,25 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
     setNotice(`Restored: ${checkpoint.label}`)
   }
 
+  function compileProject() {
+    setIsCompiling(true)
+    try {
+      const result = compileFrameworkFiles(files)
+      setBuildResult(result)
+      setNotice(result.ok ? `Compiled ${result.outputs.length} framework file(s).` : `Compilation found ${result.diagnostics.length} error(s).`)
+    } catch (error) {
+      setBuildResult(null)
+      setNotice(error instanceof Error ? error.message : 'Compilation could not be completed.')
+    } finally {
+      setIsCompiling(false)
+    }
+  }
+
+  function exportBuild() {
+    if (!buildResult?.ok) return
+    downloadText(`${projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'forge'}-build.json`, JSON.stringify({ format: 'project-forge-transpiled-build', version: 1, projectName, compiler: buildResult.compilerVersion, outputs: buildResult.outputs }, null, 2), 'application/json')
+  }
+
   function exportProject() {
     downloadText('forge-project-export.json', JSON.stringify({
       format: 'project-forge-file-export',
@@ -339,8 +361,13 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
           <div className="editor-footer"><span><Save size={13} /> {notice}</span><span>UTF-8 <i /> LF</span></div>
         </section>
       </div>
+      <section className="version-history" aria-label="Framework compilation">
+        <div className="version-history-heading"><div><FileCode2 size={15} /><strong>FRAMEWORK COMPILER</strong><span>TypeScript / TSX / JSX</span></div><div className="preview-toolbar-actions"><button className="secondary-button" onClick={compileProject} disabled={isCompiling}>{isCompiling ? 'Compiling…' : 'Compile project'}</button><button className="primary-button" onClick={exportBuild} disabled={!buildResult?.ok}><Download size={13} /> Export build</button></div></div>
+        <p className="version-history-note">Compiles TypeScript and JSX syntax into JavaScript in this browser. Package imports are preserved; dependency bundling and a React runtime are not included yet.</p>
+        {buildResult && <div className="version-history-list" role="status"><article className="version-history-item"><div><strong>{buildResult.ok ? 'Compilation successful' : 'Compilation needs fixes'}</strong><small>{buildResult.outputs.length} output files · TypeScript {buildResult.compilerVersion}</small></div><span>{buildResult.diagnostics.length} diagnostic(s)</span></article>{buildResult.diagnostics.slice(0, 8).map((diagnostic, index) => <article className="version-history-item" key={`${diagnostic.file}-${diagnostic.line}-${index}`}><div><strong>{diagnostic.file}{diagnostic.line ? `:${diagnostic.line}` : ''}</strong><small>{diagnostic.message}</small></div><span>{diagnostic.code}</span></article>)}</div>}
+      </section>
       <div className="code-bottom-actions">
-        <p><strong>Prototype editor:</strong> edits persist in this browser only. It does not yet compile or run your project.</p>
+        <p><strong>Local workspace:</strong> edits persist in this browser. Compile produces JavaScript files; full dependency bundling and live React execution are still in development.</p>
         <div>
           <button className="secondary-button" onClick={() => downloadText(activeFile || 'forge-file.txt', content)} disabled={!activeFile}><Download size={13} /> Download file</button>
           <button className="danger-button" onClick={deleteActiveFile} disabled={!activeFile || paths.length <= 1}><Trash2 size={13} /> Delete file</button>
