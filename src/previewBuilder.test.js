@@ -30,3 +30,13 @@ test('injects generated bundle outputs into the isolated preview document', () =
   assert.match(document, /#app \{ color: red; \}/)
   assert.match(document, /Content-Security-Policy/)
 })
+
+test('injects the React runtime before the compiled application bundle', () => {
+ const result = makePreviewDocument(
+  { 'index.html': '<html><head></head><body><div id="root"></div></body></html>' },
+  [{ path: 'forge-bundle.js', content: 'globalThis.React.createElement("p", null, "App")' }],
+  ['globalThis.React = { createElement() {} };', 'globalThis.ReactDOM = {};', 'globalThis.ReactJSXRuntime = {};'],
+ )
+ assert.ok(result.indexOf('globalThis.React =') < result.indexOf('globalThis.React.createElement'))
+ assert.match(result, /Content-Security-Policy/)
+})
