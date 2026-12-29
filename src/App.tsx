@@ -40,8 +40,6 @@ type Project = {
   progress: number
 }
 
-const starterProjects: Project[] = []
-
 const templates = [
   { title: 'SaaS dashboard', detail: 'A polished home for your product', category: 'Web app', icon: LayoutDashboard, color: 'purple' },
   { title: 'Portfolio site', detail: 'Showcase work with confidence', category: 'Website', icon: Compass, color: 'blue' },
@@ -115,8 +113,13 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (selectedProjectId && !projects.some(project => project.id === selectedProjectId)) setSelectedProjectId(projects[0]?.id ?? '')
-  }, [projects, selectedProjectId])
+    if (!projects.length) {
+      setSelectedProjectId('')
+      if (!['Overview', 'Templates', 'Settings', 'Idea planner'].includes(active)) setActive('Overview')
+      return
+    }
+    if (!projects.some(project => project.id === selectedProjectId)) setSelectedProjectId(projects[0]?.id ?? '')
+  }, [projects, selectedProjectId, active])
 
   useEffect(() => {
     try {
@@ -370,7 +373,7 @@ function App() {
           {grouped.map(group => (
             <div className="nav-group" key={group}>
               <p className="nav-label">{group}</p>
-              {navigation.filter(item => item.group === group && item.label !== 'New project' && (mode === 'Developer' || (mode === 'Builder' && item.label !== 'Schema designer') || (mode === 'Easy' && item.label !== 'Code studio' && item.label !== 'Schema designer'))).map(item => {
+              {navigation.filter(item => item.group === group && item.label !== 'New project' && (projects.length > 0 || ['Overview', 'Templates', 'Settings', 'Idea planner'].includes(item.label)) && (mode === 'Developer' || (mode === 'Builder' && item.label !== 'Schema designer') || (mode === 'Easy' && item.label !== 'Code studio' && item.label !== 'Schema designer'))).map(item => {
                 const Icon = item.icon
                 return <button key={item.label} className={`nav-item ${active === item.label ? 'active' : ''}`} onClick={() => { setActive(item.label); setMobileNav(false) }}><Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>{item.label === 'Idea planner' && <span className="nav-spark">✦</span>}</button>
               })}
