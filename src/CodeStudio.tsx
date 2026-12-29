@@ -281,8 +281,19 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
     try {
       const result = await bundleBrowserProject(files, bundleEntry.trim() || undefined)
       setBundleResult(result)
-      setNotice(result.ok ? `Bundled ${result.outputs.length} output file(s) locally.` : `Bundling needs attention: ${result.diagnostics.length} diagnostic(s).`)
+      if (result.ok) {
+        try {
+          localStorage.setItem(`forge-browser-bundle-v1:${projectId}`, JSON.stringify({ version: 1, sourceFingerprint: fingerprintProjectFiles(files), outputs: result.outputs }))
+          setNotice(`Bundled ${result.outputs.length} output file(s). Open Live Preview to run this build.`)
+        } catch {
+          setNotice('Bundle generated, but browser storage is full. Export the bundle to keep it.')
+        }
+      } else {
+        try { localStorage.removeItem(`forge-browser-bundle-v1:${projectId}`) } catch { /* Keep the build diagnostics visible. */ }
+        setNotice(`Bundling needs attention: ${result.diagnostics.length} diagnostic(s).`)
+      }
     } catch (error) {
+      try { localStorage.removeItem(`forge-browser-bundle-v1:${projectId}`) } catch { /* Keep the build error visible. */ }
       setBundleResult({ ok: false, version: 'unknown', outputs: [], diagnostics: [{ text: error instanceof Error ? error.message : 'The browser bundler could not complete this build.' }] })
     } finally {
       setIsBundling(false)
