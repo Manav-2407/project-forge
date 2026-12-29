@@ -7,10 +7,10 @@
 - Each project has a stable ID and its own file workspace.
 - Visual editor writes HTML into the selected project's `index.html`.
 - Code Studio edits the project's text files and supports validated project-file import/export with a recovery checkpoint before import.
-- Preview bundles the selected project's HTML, linked local CSS and classic JavaScript into a sandboxed iframe. A restrictive Content Security Policy blocks network access; framework files such as TSX are not executed by this preview.
+- Preview bundles the selected project's HTML, linked local CSS and classic JavaScript into a sandboxed iframe. A restrictive Content Security Policy blocks network access. Matching local TypeScript/JavaScript bundles and React 18 TSX/JSX apps can also run inside that iframe.
 - Code Studio can transpile TypeScript, TSX, JavaScript and JSX syntax to JavaScript in the browser. This is syntax transpilation only: it does not type-check, resolve packages or provide a React runtime.
-- An isolated browser bundler foundation uses esbuild WebAssembly to bundle a TypeScript/JavaScript entry point and its relative project-file imports. It runs in the browser, has file-count and byte limits, rejects unsafe paths and bare package imports, and does not fetch dependencies from the network. Code Studio saves successful outputs with a source fingerprint; Live Preview runs only a bundle that still matches the current project files.
-- The initial bundler intentionally supports `.ts`, `.js`, `.json` and `.css` modules only. TSX/JSX execution, React runtime integration, npm package resolution, type-checking and production-grade framework builds remain future work.
+- An isolated browser bundler uses esbuild WebAssembly to bundle TypeScript/TSX/JavaScript/JSX entry points and relative project-file imports. It runs in the browser, has file-count and byte limits, rejects unsafe paths and arbitrary package imports, and does not fetch dependencies from the network. React, ReactDOM and the automatic JSX runtime are supplied from pinned React 18 UMD assets bundled with Forge and injected into the sandboxed preview. Code Studio saves successful outputs with a source fingerprint; Live Preview runs only a bundle that still matches the current project files.
+- The bundler supports `.ts`, `.tsx`, `.js`, `.jsx`, `.json` and `.css` modules. React imports are resolved only to the bundled React 18 runtime; all other bare npm package imports remain blocked. Type-checking and production-grade framework builds remain future work.
 - Backend Studio stores a local schema draft and exports PostgreSQL SQL.
 - Publish Studio stores a launch checklist and exports a standalone HTML file with local CSS and classic JavaScript bundled.
 - Settings exports and restores a complete JSON workspace backup.
@@ -56,4 +56,4 @@ Local storage is not a database, is limited by the browser, and does not sync ac
 
 ## Current non-goals
 
-This prototype does not provide multi-user accounts, cloud sync, real AI inference, React runtime execution, npm package installation/resolution, live database provisioning, custom domains, hosting, or one-click deployment. UI labels and documentation must continue to distinguish local prototype features from production services.
+This prototype does not provide multi-user accounts, cloud sync, real AI inference, arbitrary npm package installation/resolution, live database provisioning, custom domains, hosting, or one-click deployment. UI labels and documentation must continue to distinguish local prototype features from production services.
