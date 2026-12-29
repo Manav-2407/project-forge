@@ -2,7 +2,7 @@
 
 **From imagination to implementation.**
 
-Project Forge is an AI-assisted platform for creating websites and applications, designed to make the path from an idea to a working product clearer for beginners and more capable for developers.
+Project Forge is a local-first web project builder. It helps beginners start from a useful template, edit a page, inspect the source, preview the result and export a static website. It is designed to be honest about what works locally and what still needs an external service.
 
 ## Product direction
 
@@ -14,11 +14,11 @@ Project Forge is an AI-assisted platform for creating websites and applications,
 
 ## Current implementation
 
-The frontend currently includes a responsive workspace, project creation, browser-local project persistence, separate per-project file workspaces, an editable multi-file Code Studio with local autosave and file/project import and export with a recovery checkpoint, an isolated HTML/CSS/JavaScript preview that bundles local linked assets and blocks network access, a browser-local TypeScript/TSX/JSX syntax transpiler that emits JavaScript files and rejects colliding output paths, a visual page editor, a local PostgreSQL schema designer with SQL export, a static-site release checklist with standalone HTML export, local idea-to-brief planning, and workspace backup/restore.
+The frontend currently includes a clean empty workspace, distinct dashboard / portfolio / idea-workspace / landing-page templates, browser-local project persistence, a multi-file Code Studio with autosave and recovery checkpoints, an isolated HTML/CSS/JavaScript preview, a visual editor that reads existing page content and preserves other sections when editing, a collapsible advanced compiler and browser bundler for supported React 18 projects, a local PostgreSQL schema designer with SQL export, a static HTML exporter, a local rules-based idea planner, and workspace backup/restore.
 
 An experimental browser bundler is available in Code Studio using pinned esbuild WebAssembly. It bundles TypeScript/TSX/JavaScript/JSX entry points and relative imports from an in-memory project file map, with strict file/size limits and no network or arbitrary package resolution. React 18 projects can use the included React, JSX and ReactDOM runtime inside the isolated preview; the runtime is bundled with Forge and does not load from a CDN. Users can download the generated JavaScript/CSS outputs or run the latest matching build in the isolated Live Preview iframe. Edits make a saved build stale until the user rebuilds it.
 
-This remains a prototype. The idea planner is rule-based and local, not a connected AI model. The browser bundler supports React 18 TSX/JSX and relative project imports. It does not install arbitrary npm packages, provide a complete Vite/Next.js build pipeline, or type-check projects. Cloud sync, authentication, live backend provisioning, cloud hosting and one-click production publishing are not connected yet. The interface must not imply otherwise.
+This is still a local-first builder rather than a full cloud app platform. The idea planner is rule-based and local, not a connected AI model. The browser bundler supports React 18 TSX/JSX and relative project imports. It does not install arbitrary npm packages, provide a complete Vite/Next.js build pipeline, or type-check projects. Cloud sync, authentication, live backend provisioning, cloud hosting and one-click production publishing are not connected yet. The interface must not imply otherwise.
 
 ## Planned stack
 
