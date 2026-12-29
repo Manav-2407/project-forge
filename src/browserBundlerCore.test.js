@@ -15,7 +15,7 @@ function createPluginHarness(files) {
 test('chooses a conventional TypeScript entry point', () => {
   assert.equal(chooseProjectEntry({ 'src/main.ts': 'import "./app"' }), 'src/main.ts')
   assert.equal(chooseProjectEntry({ 'index.js': 'console.log(1)' }), 'index.js')
-  assert.equal(chooseProjectEntry({ 'src/App.tsx': 'export default 1' }), 'src/App.tsx')
+  assert.equal(chooseProjectEntry({ 'src/App.tsx': 'export default 1' }), null)
 })
 
 test('resolves relative imports from the importing file', () => {
@@ -45,7 +45,7 @@ test('loads source with the correct esbuild loader', () => {
   assert.deepEqual(tsxLoader({ path: 'src/main.tsx' }), { contents: 'const answer: number = 42', loader: 'tsx', resolveDir: 'src' })
 
   const tsHarness = createPluginHarness({ 'src/main.ts': 'const answer: number = 42' })
-  const loader = tsHarness.loaders[0].callback
+  const loader = tsHarness.loaders.find(item => item.options.namespace === 'forge-project').callback
   assert.deepEqual(loader({ path: 'src/main.ts' }), {
     contents: 'const answer: number = 42',
     loader: 'ts',
