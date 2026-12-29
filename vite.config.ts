@@ -1,14 +1,28 @@
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: [
-      { find: 'react/umd/react.production.min.js', replacement: path.resolve(process.cwd(), 'node_modules/react/umd/react.production.min.js') },
-      { find: 'react/umd/react-jsx-runtime.production.min.js', replacement: path.resolve(process.cwd(), 'node_modules/react/umd/react-jsx-runtime.production.min.js') },
-      { find: 'react-dom/umd/react-dom.production.min.js', replacement: path.resolve(process.cwd(), 'node_modules/react-dom/umd/react-dom.production.min.js') },
-    ],
+const reactPreviewRuntime: Plugin = {
+  name: 'forge-react-preview-runtime',
+  enforce: 'pre',
+  resolveId(source) {
+    const assets: Record<string, string> = {
+      'virtual:forge-react-runtime/react': 'react/umd/react.production.min.js',
+      'virtual:forge-react-runtime/jsx': 'react/umd/react-jsx-runtime.production.min.js',
+      'virtual:forge-react-runtime/dom': 'react-dom/umd/react-dom.production.min.js',
+    }
+    const asset = assets[source]
+    return asset ? '\\0forge-runtime:' + asset : null
   },
+  load(id) {
+    if (!id.startsWith('\\0forge-runtime:')) return null
+    const relativePath = id.slice('\\0forge-runtime:'.length)
+    const absolutePath = path.resolve(process.cwd(), 'node_modules', relativePath)
+    return 'export default ' + JSON.stringify(readFileSync(absolutePath, 'utf8'))
+  },
+}
+
+export default defineConfig({
+  plugins: [reactPreviewRuntime, react()],
 })
