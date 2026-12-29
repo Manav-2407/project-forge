@@ -104,7 +104,7 @@ test('exports and restores a complete workspace backup in the browser', async ({
     name: 'forge-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
   })
   await expect(page.locator('.project-context-select')).not.toContainText('Temporary Project')
-  await expect(page.locator('.project-context-select')).toContainText('Northstar')
+  await expect(page.locator('.project-context-select')).toContainText('Existing Project')
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').some((project: { name: string }) => project.name === 'Temporary Project'))).toBe(false)
 })
 
@@ -118,8 +118,8 @@ test('rejects an invalid workspace backup without changing existing projects', a
     buffer: Buffer.from(JSON.stringify({ format: 'not-a-forge-backup', version: 99, projects: [], storage: {} })),
   })
   await expect(page.locator('.project-context-select')).toContainText('Northstar')
-  await expect(page.locator('.project-context-select')).toContainText('Luma Studio')
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').length)).toBe(2)
+  await expect(page.locator('.project-context-select')).toContainText('Existing Project')
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').length)).toBe(1)
 })
 
 test('previews linked local CSS and JavaScript without network access', async ({ page }) => {
@@ -178,6 +178,26 @@ test('recovers safely when saved publish checklist data is malformed', async ({ 
   await expect(page.getByText('0 of 6 checks complete')).toBeVisible()
   await expect(page.getByRole('button', { name: /Download HTML/ })).toBeEnabled()
   expect(pageErrors).toEqual([])
+})
+
+test('dashboard template has working task interactions and visual edits preserve sections', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Templates', exact: true }).click()
+  await page.getByRole('button', { name: /SaaS dashboard/ }).click()
+  const modal = page.locator('.create-modal')
+  await modal.getByRole('button', { name: 'Create project', exact: true }).click()
+  await expect(page.getByLabel('Headline')).toHaveValue('Good work starts with clarity.')
+  await page.getByLabel('Headline').fill('My working dashboard')
+  await expect.poll(() => page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem('forge-projects-v1') || '[]')[0]
+    const files = JSON.parse(localStorage.getItem(`forge-project-files-v1:${project.id}`) || '{}')
+    return files['index.html']?.includes('task-form') && files['index.html']?.includes('task-list') && files['index.html']?.includes('My working dashboard') && files['app.js']?.includes("addEventListener('submit'")
+  })).toBe(true)
+  await page.getByRole('button', { name: 'Live preview', exact: true }).click()
+  const frame = page.frameLocator('iframe.preview-frame')
+  await frame.getByLabel('New task').fill('Test a real task')
+  await frame.getByRole('button', { name: 'Add task' }).click()
+  await expect(frame.locator('#task-list')).toContainText('Test a real task')
 })
 
 test('compiles the starter TSX source and exports transpiled JavaScript', async ({ page }) => {
