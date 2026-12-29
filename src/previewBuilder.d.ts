@@ -1,1 +1,4 @@
-export function makePreviewDocument(files: Record<string, string>): string
+export function makePreviewDocument(
+  files: Record<string, string>,
+  bundledOutputs?: Array<{ path: string; content: string }>,
+): string
