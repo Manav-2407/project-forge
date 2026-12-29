@@ -44,8 +44,7 @@ Local storage is not a database, is limited by the browser, and does not sync ac
 
 ## Production integration sequence
 
-1. Wire the browser bundler into Code Studio with explicit entry-point selection and downloadable output.
-2. Add a React runtime and TSX/JSX preview path while preserving iframe isolation and a restrictive Content Security Policy.
+1. Add a React runtime and TSX/JSX preview path while preserving iframe isolation and a restrictive Content Security Policy.
 3. Add type-checking and a deliberate dependency strategy; do not silently fetch arbitrary packages.
 4. Add a real account and cloud persistence layer with per-user ownership and row-level security.
 5. Add project version history, recovery and conflict handling.
