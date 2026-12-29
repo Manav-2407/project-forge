@@ -25,14 +25,14 @@ The export combines the project's `index.html` and `styles.css` into one standal
 
 ## Preparing the Forge application for GitHub Pages
 
-The repository includes a manual-only GitHub Actions deployment workflow. It does not publish automatically when code is pushed or merged.
+The repository's GitHub Actions workflow publishes the Forge application automatically when changes are pushed to `main`. It can also be started manually with **Run workflow**.
 
 To publish the Forge application:
 
 1. Review and merge the development pull request into `main`.
-2. In the repository's **Settings → Pages**, select **GitHub Actions** as the build and deployment source.
-3. Open **Actions → Publish Forge to GitHub Pages**.
-4. Select **Run workflow** on the `main` branch.
+2. In the repository's **Settings → Pages**, select **GitHub Actions** as the build and deployment source (one-time setup).
+3. For later updates, push or merge changes into `main`; the publish workflow starts automatically.
+4. To request a manual deployment, open **Actions → Publish Forge to GitHub Pages** and select **Run workflow** on the `main` branch.
 5. After the workflow succeeds, use the deployment URL shown by GitHub Actions.
 
 **Public-release gate:** GitHub Pages makes the application publicly accessible. Get the repository owner's and, where appropriate, a parent/guardian's approval before merging and running the deployment. Do not add API keys or other secrets to the frontend; browser code is public.
