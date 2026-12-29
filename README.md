@@ -14,11 +14,11 @@ Project Forge is a local-first web project builder. It helps beginners start fro
 
 ## Current implementation
 
-The frontend currently includes a clean empty workspace, distinct dashboard / portfolio / idea-workspace / landing-page templates, browser-local project persistence, a multi-file Code Studio with autosave and recovery checkpoints, an isolated HTML/CSS/JavaScript preview, a visual editor that reads existing page content and preserves other sections when editing, a collapsible advanced compiler and browser bundler for supported React 18 projects, a local PostgreSQL schema designer with SQL export, a static HTML exporter, a local rules-based idea planner, and workspace backup/restore.
+The frontend currently includes a clean empty workspace, distinct dashboard / portfolio / idea-workspace / landing-page templates, browser-local project persistence, a multi-file Code Studio with autosave and recovery checkpoints, an isolated HTML/CSS/JavaScript preview, a visual editor that reads existing page content and preserves other sections when editing, a collapsible advanced compiler and browser bundler for supported React 18 projects, a local PostgreSQL schema designer with SQL export, a static HTML exporter, a local rules-based idea planner, workspace backup/restore, and a chat client that can connect to a separately hosted AI endpoint.
 
 An experimental browser bundler is available in Code Studio using pinned esbuild WebAssembly. It bundles TypeScript/TSX/JavaScript/JSX entry points and relative imports from an in-memory project file map, with strict file/size limits and no network or arbitrary package resolution. React 18 projects can use the included React, JSX and ReactDOM runtime inside the isolated preview; the runtime is bundled with Forge and does not load from a CDN. Users can download the generated JavaScript/CSS outputs or run the latest matching build in the isolated Live Preview iframe. Edits make a saved build stale until the user rebuilds it.
 
-This is still a local-first builder rather than a full cloud app platform. The idea planner is rule-based and local, not a connected AI model. The browser bundler supports React 18 TSX/JSX and relative project imports. It does not install arbitrary npm packages, provide a complete Vite/Next.js build pipeline, or type-check projects. Cloud sync, authentication, live backend provisioning, cloud hosting and one-click production publishing are not connected yet. The interface must not imply otherwise.
+This is still a local-first builder rather than a full cloud app platform. The chat client is not live by default: a secure server-side AI Worker is supplied in `worker/`, but it must be deployed and configured by an eligible adult before a model can answer. The browser bundler supports React 18 TSX/JSX and relative project imports. It does not install arbitrary npm packages, provide a complete Vite/Next.js build pipeline, or type-check projects. Cloud sync, authentication, live backend provisioning, cloud hosting and one-click production publishing are not connected yet. The interface must not imply otherwise.
 
 ## Planned stack
 
@@ -47,7 +47,7 @@ See [deployment notes](docs/DEPLOYMENT.md) for what the current static export in
 
 See [architecture notes](docs/ARCHITECTURE.md) for the local storage model and security boundaries.
 
-See [external integration readiness](docs/INTEGRATION-READINESS.md) for the approval and safety requirements before connecting an AI provider or cloud account.
+See [AI chat setup](docs/AI-CHAT-SETUP.md) for the secure server endpoint, adult-managed activation steps and cost controls. See [external integration readiness](docs/INTEGRATION-READINESS.md) before connecting an AI provider or cloud account.
 
 ## Principles
 
