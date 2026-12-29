@@ -2,7 +2,7 @@ const EMPTY_PREVIEW = '<!doctype html><html><head><meta charset="UTF-8"><meta na
 function escapeStyle(content) { return content.replace(/<[/]style/gi, '<' + String.fromCharCode(92) + '/style') }
 function escapeScript(content) { return content.replace(/<[/]script/gi, '<' + String.fromCharCode(92) + '/script') }
 function localPath(value) { const path = value.trim().replace(/^[.][/]/, '').replace(/^[/]+/, ''); if (!path || path.startsWith('../') || path.includes('://') || path.startsWith('data:') || path.startsWith('#')) return null; return path }
-export function makePreviewDocument(files, bundledOutputs = []) {
+export function makePreviewDocument(files, bundledOutputs = [], runtimeScripts = []) {
   const html = files['index.html']
   if (typeof html !== 'string' || !html.trim()) return EMPTY_PREVIEW
   let document = html
@@ -29,7 +29,8 @@ export function makePreviewDocument(files, bundledOutputs = []) {
   if (/<[/]head>/i.test(document)) document = document.replace(/<[/]head>/i, headInsert + '\n</head>')
   else document = '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + headInsert + '</head><body>' + document + '</body></html>'
   const generatedScripts = bundledOutputs.filter(output => output && typeof output.path === 'string' && output.path.endsWith('.js') && typeof output.content === 'string').map(output => '<script>' + escapeScript(output.content) + '</script>')
-  const scripts = [...inlineScripts, ...generatedScripts].join('\n')
+  const embeddedRuntime = runtimeScripts.filter(script => typeof script === 'string' && script.length > 0).map(script => '<script>' + escapeScript(script) + '</script>')
+  const scripts = [...embeddedRuntime, ...inlineScripts, ...generatedScripts].join('\n')
   if (scripts) { if (/<[/]body>/i.test(document)) document = document.replace(/<[/]body>/i, scripts + '\n</body>'); else document += scripts }
   return document
 }
