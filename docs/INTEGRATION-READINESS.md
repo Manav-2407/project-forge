@@ -39,7 +39,7 @@ Official references:
 
 ## Current status
 
-- React 18 TSX/JSX preview: implemented on the development branch; latest GitHub Actions run #221 passed on the current feature-branch head.
+- React 18 TSX/JSX preview and complete project-scoped deletion cleanup: implemented on the development branch. GitHub Actions run #224 passed the safety tests, type checks, production build and Chromium browser tests on commit `cd9a524c91c18b208f30551641f79cb1805de4d0`. A subsequent documentation-only clarification records the cleanup behaviour.
 - Genuine AI model: not connected; provider compliance and an eligible server-side account owner are prerequisites.
 - Cloud accounts and cross-device sync: not connected; adult ownership, consent and a separate backend project are prerequisites.
 - No external account, project, billing setup, secret or public deployment has been created by this work.
