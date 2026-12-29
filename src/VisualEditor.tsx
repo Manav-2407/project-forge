@@ -92,7 +92,7 @@ function applyVisualSettings(files: Files, settings: PageSettings): Files {
 }
 
 export default function VisualEditor({ projectId, projectName, allowCode, onOpenPreview, onOpenCode }: Props) {
-  const [files, setFiles] = useState<Files>(() => readFiles(projectId))
+  const [files] = useState<Files>(() => readFiles(projectId))
   const [settings, setSettings] = useState<PageSettings>(() => readSettings(projectId, readFiles(projectId)))
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [saved, setSaved] = useState(true)
