@@ -10,6 +10,7 @@ const PROJECT_STORAGE_PREFIXES = [
   'forge-schema-v1:',
   'forge-publish-checks-v1:',
   'forge-history-v1:',
+  'forge-browser-bundle-v1:',
 ]
 const GLOBAL_STORAGE_KEYS = new Set(['forge-mode-v1', 'forge-projects-v1', 'forge-code-files-v1'])
 
@@ -33,6 +34,21 @@ function validateFileMap(value) {
 }
 
 function validateStructuredEntry(key, value) {
+  if (key.startsWith('forge-browser-bundle-v1:')) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { error: 'A saved browser bundle is invalid.' }
+    if (value.version !== 1 || typeof value.sourceFingerprint !== 'string' || !/^[a-f0-9]{16}$/.test(value.sourceFingerprint) || !Array.isArray(value.outputs) || value.outputs.length > 10) {
+      return { error: 'A saved browser bundle has an unsupported format.' }
+    }
+    let total = 0
+    for (const output of value.outputs) {
+      if (!output || typeof output !== 'object' || Array.isArray(output) || typeof output.path !== 'string' || !/^[a-zA-Z0-9._-]+\\.(js|css)$/.test(output.path) || typeof output.content !== 'string') {
+        return { error: 'A saved browser bundle contains an invalid output file.' }
+      }
+      total += output.path.length + output.content.length
+      if (total > 4 * 1024 * 1024) return { error: 'A saved browser bundle is too large to restore.' }
+    }
+    return { value }
+  }
   if (key.startsWith('forge-project-files-v1:') || key === 'forge-code-files-v1') {
     const error = validateFileMap(value)
     return error ? { error } : { value }
