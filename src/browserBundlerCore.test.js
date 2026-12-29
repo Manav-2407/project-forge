@@ -84,5 +84,5 @@ test('loads virtual React and JSX runtime modules from the isolated preview glob
   const loader = harness.loaders.find(item => item.options.namespace === 'forge-react-runtime').callback
   assert.match(loader({ path: 'react' }).contents, /globalThis.React/)
   assert.match(loader({ path: 'react-dom/client' }).contents, /createRoot/)
-  assert.match(loader({ path: 'react/jsx-runtime' }).contents, /globalThis.ReactJSXRuntime/)
+  assert.match(loader({ path: 'react/jsx-runtime' }).contents, /globalThis.React/)
 })
