@@ -162,6 +162,23 @@ test('exports a standalone website with its local CSS and JavaScript bundled', a
   expect(html).not.toContain('src="app.js"')
 })
 
+test('recovers safely when saved publish checklist data is malformed', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const projectId = (document.querySelector('.project-context-select') as HTMLSelectElement).value
+    localStorage.setItem(`forge-publish-checks-v1:${projectId}`, '{"unexpected":true}')
+    localStorage.setItem(`forge-project-files-v1:${projectId}`, JSON.stringify({
+      'index.html': '<!doctype html><html><head><title>Safe export</title></head><body><h1>Safe export</h1></body></html>',
+    }))
+  })
+  const pageErrors: string[] = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+  await page.getByRole('button', { name: 'Publish studio', exact: true }).click()
+  await expect(page.getByText('0 of 6 checks complete')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Download HTML/ })).toBeEnabled()
+  expect(pageErrors).toEqual([])
+})
+
 test('compiles the starter TSX source and exports transpiled JavaScript', async ({ page }) => {
   await createProject(page, 'E2E Compiler')
   await page.getByRole('button', { name: 'Code studio', exact: true }).click()
