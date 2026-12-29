@@ -41,7 +41,7 @@ test('rejects unresolved and escaping relative imports', () => {
 
 test('loads source with the correct esbuild loader', () => {
   const harness = createPluginHarness({ 'src/main.tsx': 'const answer: number = 42' })
-  const tsxLoader = harness.loaders[0].callback
+  const tsxLoader = harness.loaders.find(item => item.options.namespace === 'forge-project').callback
   assert.deepEqual(tsxLoader({ path: 'src/main.tsx' }), { contents: 'const answer: number = 42', loader: 'tsx', resolveDir: 'src' })
 
   const tsHarness = createPluginHarness({ 'src/main.ts': 'const answer: number = 42' })
