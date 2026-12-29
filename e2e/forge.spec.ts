@@ -197,13 +197,6 @@ test('dashboard template has working task interactions and visual edits preserve
   await page.getByRole('button', { name: 'Live preview', exact: true }).click()
   const frame = page.frameLocator('iframe.preview-frame')
   await expect(frame.locator('#task-form')).toBeVisible()
-  const runtime = await frame.locator('#task-form').evaluate(() => ({
-    readyState: document.readyState,
-    scripts: Array.from(document.scripts).map(script => script.textContent || script.src),
-    input: Boolean(document.getElementById('task-input')),
-    list: Boolean(document.getElementById('task-list')),
-  }))
-  console.log('Dashboard preview runtime:', JSON.stringify(runtime))
   await frame.getByLabel('New task').fill('Test a real task')
   await frame.getByRole('button', { name: 'Add task' }).click()
   await expect(frame.locator('#task-list')).toContainText('Test a real task')
