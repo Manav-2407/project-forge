@@ -1,9 +1,9 @@
 const EXTENSIONS = ['.ts', '.js', '.json', '.css']
-const INDEX_FILES = EXTENSIONS.map(extension => `index${extension}`)
+const INDEX_FILES = EXTENSIONS.map(extension => \`index\${extension}\`)
 
 function normalisePath(path) {
   const segments = []
-  for (const segment of String(path).replace(/\\\\/g, '/').split('/')) {
+  for (const segment of String(path).replace(/\\/g, '/').split('/')) {
     if (!segment || segment === '.') continue
     if (segment === '..') {
       if (!segments.length) return null
@@ -18,9 +18,9 @@ function normalisePath(path) {
 function resolveFilePath(importPath, importer, files) {
   if (!importPath.startsWith('./') && !importPath.startsWith('../')) return null
   const base = importer ? importer.split('/').slice(0, -1).join('/') : ''
-  const candidate = normalisePath(base ? `${base}/${importPath}` : importPath)
+  const candidate = normalisePath(base ? \`\${base}/\${importPath}\` : importPath)
   if (!candidate) return null
-  const candidates = [candidate, ...EXTENSIONS.map(extension => candidate + extension), ...INDEX_FILES.map(name => `${candidate}/${name}`)]
+  const candidates = [candidate, ...EXTENSIONS.map(extension => candidate + extension), ...INDEX_FILES.map(name => \`\${candidate}/\${name}\`)]
   return candidates.find(path => Object.prototype.hasOwnProperty.call(files, path)) ?? null
 }
 
@@ -33,22 +33,22 @@ export function createProjectFilePlugin(files) {
           const entry = normalisePath(args.path)
           return entry && Object.prototype.hasOwnProperty.call(files, entry)
             ? { path: entry, namespace: 'forge-project' }
-            : { errors: [{ text: `Entry file "${args.path}" was not found in this project.` }] }
+            : { errors: [{ text: \`Entry file "\${args.path}" was not found in this project.\` }] }
         }
 
         if (args.namespace !== 'forge-project') return undefined
         if (!args.path.startsWith('./') && !args.path.startsWith('../')) {
-          return { errors: [{ text: `Package import "${args.path}" is not supported in the local browser bundler. Only relative project imports are allowed.` }] }
+          return { errors: [{ text: \`Package import "\${args.path}" is not supported in the local browser bundler. Only relative project imports are allowed.\` }] }
         }
 
         const resolved = resolveFilePath(args.path, args.importer, files)
-        if (!resolved) return { errors: [{ text: `Cannot resolve project import "${args.path}" from "${args.importer}". Check the path and file extension.` }] }
+        if (!resolved) return { errors: [{ text: \`Cannot resolve project import "\${args.path}" from "\${args.importer}". Check the path and file extension.\` }] }
         return { path: resolved, namespace: 'forge-project' }
       })
 
       build.onLoad({ filter: /.*/, namespace: 'forge-project' }, args => {
         const contents = files[args.path]
-        if (typeof contents !== 'string') return { errors: [{ text: `Project file "${args.path}" is missing or is not text.` }] }
+        if (typeof contents !== 'string') return { errors: [{ text: \`Project file "\${args.path}" is missing or is not text.\` }] }
         const extension = args.path.slice(args.path.lastIndexOf('.')).toLowerCase()
         const loader = extension === '.ts' ? 'ts' : extension === '.json' ? 'json' : extension === '.css' ? 'css' : 'js'
         return { contents, loader, resolveDir: args.path.split('/').slice(0, -1).join('/') }
@@ -72,8 +72,8 @@ export function validateBrowserBundleInputs(files) {
   if (entries.length > 100) return 'The browser bundler accepts up to 100 project files per build.'
   let totalBytes = 0
   for (const [path, content] of entries) {
-    if (!normalisePath(path) || normalisePath(path) !== path || path.startsWith('/')) return `Unsafe project path: "${path}".`
-    if (typeof content !== 'string') return `Project file "${path}" must contain text.`
+    if (!normalisePath(path) || normalisePath(path) !== path || path.startsWith('/')) return \`Unsafe project path: "\${path}".\`
+    if (typeof content !== 'string') return \`Project file "\${path}" must contain text.\`
     totalBytes += new TextEncoder().encode(content).length
   }
   if (totalBytes > 2 * 1024 * 1024) return 'Project files exceed the 2 MB browser bundling limit.'
