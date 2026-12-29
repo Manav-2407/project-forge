@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Monitor, RefreshCw, Smartphone } from 'lucide-react'
 import { makePreviewDocument } from './previewBuilder.js'
 import { fingerprintProjectFiles } from './browserBundlerCore.js'
-import reactRuntime from 'react/umd/react.production.min.js?raw'
-import reactJsxRuntime from 'react/umd/react-jsx-runtime.production.min.js?raw'
-import reactDomRuntime from 'react-dom/umd/react-dom.production.min.js?raw'
+import reactRuntime from 'virtual:forge-react-runtime/react'
+import reactJsxRuntime from 'virtual:forge-react-runtime/jsx'
+import reactDomRuntime from 'virtual:forge-react-runtime/dom'
 
 type ProjectFiles = Record<string, string>
 type BundleOutput = { path: string; content: string }
