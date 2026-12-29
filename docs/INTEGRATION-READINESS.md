@@ -4,16 +4,21 @@ Project Forge is intentionally local-first until external services are approved 
 
 ## Stage 2 — AI generation
 
-The current Forge AI screen is a local planning helper. It is not connected to a model.
+The Forge chat screen supports a configurable endpoint. A server-side Cloudflare Worker proxy is now included under `worker/`, with request validation, CORS allowlisting, input/output moderation, bounded context, and a rate-limit binding. It is not deployed or connected to a model yet.
 
 Do not connect the Gemini API to this product. The current Gemini API Additional Terms require API users to be at least 18 and prohibit API clients directed at, or likely to be accessed by, under-18 users. Forge is intended to be usable by students and beginners, so this provider is not suitable for the product's intended audience.
 
-Before adding a model provider:
-- Verify that its current terms explicitly permit the intended audience and use case.
-- Keep provider credentials on a server-side function; never place API keys in browser code or Git.
-- Add request-size limits, per-user rate limits, output validation, moderation, abuse reporting and clear data-retention rules.
-- Show usage limits and any possible costs before enabling requests.
+OpenAI's current developer guidance explicitly addresses applications serving minors and calls for age-appropriate disclosures, content safeguards, monitoring/reporting and heightened care. The Worker applies moderation to user input and generated output, but this is only one safety layer; it is not a complete compliance programme.
+
+Before activation:
+- The eligible adult account owner must review the current Services Agreement and under-18 guidance and confirm that the intended use is permitted.
+- Keep provider credentials only in an encrypted server-side secret; never put API keys in browser code or Git.
+- Deploy the Worker with an exact origin allowlist and its Cloudflare rate-limit binding enabled.
+- Configure provider usage limits and an explicit budget. API inference is usage-priced; do not assume it is free.
+- Publish a privacy notice and a way to report problems before inviting users.
 - Keep the local planner available if the model service is unavailable.
+
+See [AI chat setup](AI-CHAT-SETUP.md) for implementation details. The Worker is a scaffold only; no endpoint, provider account, API key, secret or billing configuration has been activated.
 
 Official reference: https://ai.google.dev/gemini-api/terms
 
@@ -40,6 +45,6 @@ Official references:
 ## Current status
 
 - React 18 TSX/JSX preview and complete project-scoped deletion cleanup: implemented on the development branch. GitHub Actions run #224 passed the safety tests, type checks, production build and Chromium browser tests on commit `cd9a524c91c18b208f30551641f79cb1805de4d0`. A subsequent documentation-only clarification records the cleanup behaviour.
-- Genuine AI model: not connected; provider compliance and an eligible server-side account owner are prerequisites.
+- Genuine AI model: secure Worker proxy scaffold and frontend endpoint client implemented; model connection remains inactive until an adult-owned host/provider setup, encrypted secret, rate limit and budget are configured.
 - Cloud accounts and cross-device sync: not connected; adult ownership, consent and a separate backend project are prerequisites.
 - No external account, project, billing setup, secret or public deployment has been created by this work.
