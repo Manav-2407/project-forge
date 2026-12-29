@@ -249,7 +249,6 @@ function App() {
   function sendPrompt() {
     const idea = prompt.trim()
     if (!idea) return
-    const lower = idea.toLowerCase()
     const addReply = (text: string) => {
       setMessages(current => [...current, { role: 'user', text: idea }, { role: 'assistant', text }])
       setPrompt('')
