@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { validateProjectPath } from './projectSafety.js'
 import { compileFrameworkFiles, type FrameworkCompileResult } from './frameworkCompiler.js'
+import { bundleBrowserProject } from './browserBundler.js'
+import type { BrowserBundleResult } from './browserBundler.js'
 import { validateProjectFileExport, validateProjectFiles } from './workspaceSafety.js'
 import { Download, FileCode2, FilePlus2, FileText, Folder, History, RotateCcw, Save, Trash2, Upload } from 'lucide-react'
 
@@ -150,6 +152,9 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
   const [checkpointLabel, setCheckpointLabel] = useState('')
   const [buildResult, setBuildResult] = useState<FrameworkCompileResult | null>(null)
   const [isCompiling, setIsCompiling] = useState(false)
+  const [bundleEntry, setBundleEntry] = useState('src/main.ts')
+  const [bundleResult, setBundleResult] = useState<BrowserBundleResult | null>(null)
+  const [isBundling, setIsBundling] = useState(false)
 
   useEffect(() => {
     const nextFiles = readSavedFiles(projectId)
@@ -269,6 +274,25 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
     downloadText(`${projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'forge'}-build.json`, JSON.stringify({ format: 'project-forge-transpiled-build', version: 1, projectName, compiler: buildResult.compilerVersion, outputs: buildResult.outputs }, null, 2), 'application/json')
   }
 
+  async function bundleProject() {
+    setIsBundling(true)
+    setBundleResult(null)
+    try {
+      const result = await bundleBrowserProject(files, bundleEntry.trim() || undefined)
+      setBundleResult(result)
+      setNotice(result.ok ? `Bundled ${result.outputs.length} output file(s) locally.` : `Bundling needs attention: ${result.diagnostics.length} diagnostic(s).`)
+    } catch (error) {
+      setBundleResult({ ok: false, version: 'unknown', outputs: [], diagnostics: [{ text: error instanceof Error ? error.message : 'The browser bundler could not complete this build.' }] })
+    } finally {
+      setIsBundling(false)
+    }
+  }
+
+  function exportBrowserBundle() {
+    if (!bundleResult?.ok) return
+    downloadText(`${projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'forge'}-browser-bundle.json`, JSON.stringify({ format: 'project-forge-browser-bundle', version: 1, projectName, bundler: `esbuild ${bundleResult.version}`, outputs: bundleResult.outputs }, null, 2), 'application/json')
+  }
+
   function exportProject() {
     downloadText('forge-project-export.json', JSON.stringify({
       format: 'project-forge-file-export',
@@ -365,6 +389,11 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
         <div className="version-history-heading"><div><FileCode2 size={15} /><strong>SOURCE TRANSPILER</strong><span>TypeScript / TSX / JSX syntax</span></div><div className="preview-toolbar-actions"><button className="secondary-button" onClick={compileProject} disabled={isCompiling}>{isCompiling ? 'Transpiling…' : 'Transpile source'}</button><button className="primary-button" onClick={exportBuild} disabled={!buildResult?.ok}><Download size={13} /> Export build</button></div></div>
         <p className="version-history-note">Transpiles TypeScript and JSX syntax into JavaScript in this browser. This does not type-check, resolve packages, bundle dependencies or provide a React runtime.</p>
         {buildResult && <div className="version-history-list" role="status"><article className="version-history-item"><div><strong>{buildResult.ok ? 'Transpilation successful' : 'Transpilation needs fixes'}</strong><small>{buildResult.outputs.length} output files · TypeScript {buildResult.compilerVersion}</small></div><span>{buildResult.diagnostics.length} diagnostic(s)</span></article>{buildResult.diagnostics.slice(0, 8).map((diagnostic, index) => <article className="version-history-item" key={`${diagnostic.file}-${diagnostic.line}-${index}`}><div><strong>{diagnostic.file}{diagnostic.line ? `:${diagnostic.line}` : ''}</strong><small>{diagnostic.message}</small></div><span>{diagnostic.code}</span></article>)}</div>}
+      </section>
+      <section className="version-history" aria-label="Browser dependency bundling">
+        <div className="version-history-heading"><div><FileCode2 size={15} /><strong>BROWSER BUNDLER</strong><span>esbuild WebAssembly · local</span></div><div className="preview-toolbar-actions"><input aria-label="Bundle entry file" value={bundleEntry} onChange={event => setBundleEntry(event.target.value)} placeholder="src/main.ts" /><button className="secondary-button" onClick={() => void bundleProject()} disabled={isBundling}>{isBundling ? 'Bundling…' : 'Bundle project'}</button><button className="primary-button" onClick={exportBrowserBundle} disabled={!bundleResult?.ok}><Download size={13} /> Export bundle</button></div></div>
+        <p className="version-history-note">Bundles .ts and .js entry files with relative .ts, .js, .json and .css imports in this browser. Maximum 100 files / 2 MB. No network or npm package resolution. React/TSX execution is not supported yet.</p>
+        {bundleResult && <div className="version-history-list" role="status"><article className="version-history-item"><div><strong>{bundleResult.ok ? 'Bundle generated' : 'Bundle needs fixes'}</strong><small>{bundleResult.outputs.length} output file(s) · esbuild {bundleResult.version}</small></div><span>{bundleResult.diagnostics.length} diagnostic(s)</span></article>{bundleResult.outputs.map(output => <article className="version-history-item" key={output.path}><div><strong>{output.path}</strong><small>{output.content.length.toLocaleString()} characters</small></div><button className="secondary-button" onClick={() => downloadText(output.path, output.content, output.path.endsWith('.css') ? 'text/css' : 'text/javascript')}><Download size={13} /> Download</button></article>)}{bundleResult.diagnostics.slice(0, 8).map((diagnostic, index) => <article className="version-history-item" key={`bundle-${index}`}><div><strong>{diagnostic.file || 'Build diagnostic'}{diagnostic.line ? `:${diagnostic.line}` : ''}</strong><small>{diagnostic.text}</small></div></article>)}</div>}
       </section>
       <div className="code-bottom-actions">
         <p><strong>Local workspace:</strong> edits persist in this browser. Compile produces JavaScript files; type-checking, dependency bundling and live React execution are not included yet.</p>
