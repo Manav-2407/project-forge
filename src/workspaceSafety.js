@@ -41,7 +41,7 @@ function validateStructuredEntry(key, value) {
     }
     let total = 0
     for (const output of value.outputs) {
-      if (!output || typeof output !== 'object' || Array.isArray(output) || typeof output.path !== 'string' || !/^[a-zA-Z0-9._-]+\\.(js|css)$/.test(output.path) || typeof output.content !== 'string') {
+      if (!output || typeof output !== 'object' || Array.isArray(output) || typeof output.path !== 'string' || !/^[a-zA-Z0-9._-]+\.(js|css)$/.test(output.path) || typeof output.content !== 'string') {
         return { error: 'A saved browser bundle contains an invalid output file.' }
       }
       total += output.path.length + output.content.length
