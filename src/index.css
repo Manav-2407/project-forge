@@ -233,3 +233,41 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Focused workspace refinement */
+.sidebar{padding-top:21px}
+.brand-row{padding-bottom:22px}
+.create-button{margin:12px 0 20px}
+.nav-group{margin-bottom:15px}
+.sidebar-bottom{padding-top:9px}
+.help-link{padding:11px 7px}
+.welcome-row{min-height:150px}
+.welcome-row h1{margin:13px 0 8px}
+.quick-start{margin:18px 0 30px;padding:14px 16px}
+.project-toolbar{margin-bottom:12px}
+.project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.project-card-body{padding:14px}
+.project-meta{margin-top:14px;color:#7f899b}
+.project-meta .progress-label{display:flex;align-items:center;gap:4px;color:#b5a2ff}
+.project-card:hover{transform:translateY(-1px)}
+.content-wrap{padding-top:34px}
+@media(max-width:760px){
+ .welcome-row{min-height:0;padding:5px 0 8px}
+ .welcome-row h1{font-size:clamp(34px,8vw,43px);letter-spacing:-1.8px}
+ .quick-start{margin:17px 0 26px}
+ .project-grid{grid-template-columns:1fr;gap:11px}
+ .project-art{height:112px}
+ .project-toolbar{gap:8px}
+ .search-box{flex:1;min-width:0;width:auto}
+ .filter-button{max-width:145px}
+ .topbar-left .breadcrumb-muted,.topbar-left>svg{display:none}
+ .topbar-left{min-width:0;flex:1}
+ .project-context-select{max-width:120px;min-width:75px}
+ .mode-switch{gap:1px}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .sidebar{width:218px;padding-left:12px;padding-right:12px}
+ .main-area{margin-left:218px}
+ .content-wrap{padding-left:28px;padding-right:28px}
+}
