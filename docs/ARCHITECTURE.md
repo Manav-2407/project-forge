@@ -28,7 +28,7 @@
 | `forge-history-v1:<projectId>` | Project version checkpoints |
 | `forge-browser-bundle-v1:<projectId>` | Last successful local bundle, tied to a source fingerprint |
 
-Local storage is not a database, is limited by the browser, and does not sync across devices. Users should export backups before clearing browser data.
+Local storage is not a database, is limited by the browser, and does not sync across devices. Users should export backups before clearing browser data. Deleting a project removes its project-scoped source files, visual settings, schema draft, release checklist, local plan, history checkpoints and last generated browser bundle while preserving workspace preferences and other projects.
 
 ## Security boundaries
 
