@@ -182,3 +182,45 @@ test('compiles the starter TSX source and exports transpiled JavaScript', async 
   expect(build.outputs.some((file: { path: string }) => file.path === 'src/pages/HomePage.js')).toBe(true)
   expect(build.outputs.find((file: { path: string }) => file.path === 'src/pages/HomePage.js').content).toContain('react/jsx-runtime')
 })
+
+
+test('runs React TSX apps with relative imports inside the isolated preview', async ({ page }) => {
+  await createProject(page, 'E2E Browser Bundler')
+  await page.getByRole('button', { name: 'Code studio', exact: true }).click()
+
+  await page.locator('[title="index.html"]').click()
+  await page.getByLabel('Edit index.html').fill('<!doctype html><html><head></head><body><div id="root"></div></body></html>')
+
+  await page.getByRole('button', { name: 'New file', exact: true }).click()
+  await page.getByLabel('File path').fill('src/main.tsx')
+  await page.getByRole('button', { name: 'Add file', exact: true }).click()
+  await page.getByLabel('Edit src/main.tsx').fill(`import { createRoot } from 'react-dom/client'
+import { useState } from 'react'
+import { answer } from './answer'
+function App() {
+  const [count, setCount] = useState(answer)
+  return <main><h1>React works</h1><button onClick={() => setCount(value => value + 1)}>{count}</button></main>
+}
+createRoot(document.getElementById('root')!).render(<App />)`)
+
+  await page.getByRole('button', { name: 'New file', exact: true }).click()
+  await page.getByLabel('File path').fill('src/answer.ts')
+  await page.getByRole('button', { name: 'Add file', exact: true }).click()
+  await page.getByLabel('Edit src/answer.ts').fill('export const answer: number = 42')
+
+  await page.getByRole('button', { name: 'Bundle project', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Bundle generated', { timeout: 30000 })
+  await page.getByRole('button', { name: 'Live preview', exact: true }).click()
+  const frame = page.frameLocator('iframe[title="E2E Browser Bundler preview"]')
+  await expect(frame.getByRole('heading', { name: 'React works' })).toBeVisible()
+  await expect(frame.getByRole('button', { name: '42' })).toBeVisible()
+  await frame.getByRole('button', { name: '42' }).click()
+  await expect(frame.getByRole('button', { name: '43' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Code studio', exact: true }).click()
+  await page.locator('[title="src/answer.ts"]').click()
+  await page.getByLabel('Edit src/answer.ts').fill('export const answer: number = 44')
+  await page.getByRole('button', { name: 'Live preview', exact: true }).click()
+  await expect(page.getByText('Build out of date')).toBeVisible()
+  await expect(frame.getByRole('button', { name: '43' })).toHaveCount(0)
+})

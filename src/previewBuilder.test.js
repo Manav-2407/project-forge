@@ -18,3 +18,25 @@ test('escapes closing style and script tags', () => {
  const result = makePreviewDocument({ 'index.html': '<html><head><link rel="stylesheet" href="styles.css"></head><body><script src="app.js"></script></body></html>', 'styles.css': '/* </style> */', 'app.js': 'const closing = "</script>";' })
  assert.match(result, /<\\\/style/); assert.match(result, /<\\\/script/)
 })
+
+test('injects generated bundle outputs into the isolated preview document', () => {
+  const document = makePreviewDocument({
+    'index.html': '<!doctype html><html><head></head><body><main id="app"></main></body></html>',
+  }, [
+    { path: 'forge-bundle.js', content: 'document.getElementById("app").textContent = "Bundled app";' },
+    { path: 'forge-bundle.css', content: '#app { color: red; }' },
+  ])
+  assert.match(document, /Bundled app/)
+  assert.match(document, /#app \{ color: red; \}/)
+  assert.match(document, /Content-Security-Policy/)
+})
+
+test('injects the React runtime before the compiled application bundle', () => {
+ const result = makePreviewDocument(
+  { 'index.html': '<html><head></head><body><div id="root"></div></body></html>' },
+  [{ path: 'forge-bundle.js', content: 'globalThis.React.createElement("p", null, "App")' }],
+  ['globalThis.React = { createElement() {} };', 'globalThis.ReactDOM = {};', 'globalThis.ReactJSXRuntime = {};'],
+ )
+ assert.ok(result.indexOf('globalThis.React =') < result.indexOf('globalThis.React.createElement'))
+ assert.match(result, /Content-Security-Policy/)
+})

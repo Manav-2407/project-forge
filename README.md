@@ -16,7 +16,9 @@ Project Forge is an AI-assisted platform for creating websites and applications,
 
 The frontend currently includes a responsive workspace, project creation, browser-local project persistence, separate per-project file workspaces, an editable multi-file Code Studio with local autosave and file/project import and export with a recovery checkpoint, an isolated HTML/CSS/JavaScript preview that bundles local linked assets and blocks network access, a browser-local TypeScript/TSX/JSX syntax transpiler that emits JavaScript files and rejects colliding output paths, a visual page editor, a local PostgreSQL schema designer with SQL export, a static-site release checklist with standalone HTML export, local idea-to-brief planning, and workspace backup/restore.
 
-This remains a prototype. The idea planner is rule-based and local, not a connected AI model. Source transpilation does not perform TypeScript type-checking, package resolution or dependency bundling. Cloud sync, authentication, React dependency bundling and live React execution, live backend provisioning, cloud hosting and one-click production publishing are not connected yet. The interface must not imply otherwise.
+An experimental browser bundler is available in Code Studio using pinned esbuild WebAssembly. It bundles TypeScript/TSX/JavaScript/JSX entry points and relative imports from an in-memory project file map, with strict file/size limits and no network or arbitrary package resolution. React 18 projects can use the included React, JSX and ReactDOM runtime inside the isolated preview; the runtime is bundled with Forge and does not load from a CDN. Users can download the generated JavaScript/CSS outputs or run the latest matching build in the isolated Live Preview iframe. Edits make a saved build stale until the user rebuilds it.
+
+This remains a prototype. The idea planner is rule-based and local, not a connected AI model. The browser bundler supports React 18 TSX/JSX and relative project imports. It does not install arbitrary npm packages, provide a complete Vite/Next.js build pipeline, or type-check projects. Cloud sync, authentication, live backend provisioning, cloud hosting and one-click production publishing are not connected yet. The interface must not imply otherwise.
 
 ## Planned stack
 
@@ -44,6 +46,8 @@ Code Studio stores edits in the current browser's local storage. New file paths 
 See [deployment notes](docs/DEPLOYMENT.md) for what the current static export includes and what it does not.
 
 See [architecture notes](docs/ARCHITECTURE.md) for the local storage model and security boundaries.
+
+See [external integration readiness](docs/INTEGRATION-READINESS.md) for the approval and safety requirements before connecting an AI provider or cloud account.
 
 ## Principles
 
