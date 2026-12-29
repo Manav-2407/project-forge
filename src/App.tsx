@@ -435,6 +435,7 @@ function App() {
 
 
         </div>
+       </main>
          {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') } }}><form className="create-modal" onSubmit={e => { e.preventDefault(); createProject() }}><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button type="button" className="icon-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus required value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }}>Cancel</button><button type="submit" className="primary-button" disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></form></div>}
     </div>
   )
