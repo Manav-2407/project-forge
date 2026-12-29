@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chooseProjectEntry, createProjectFilePlugin, validateBrowserBundleInputs } from './browserBundlerCore.js'
+import { chooseProjectEntry, createProjectFilePlugin, fingerprintProjectFiles, validateBrowserBundleInputs } from './browserBundlerCore.js'
 
 function createPluginHarness(files) {
   const resolvers = []
@@ -56,4 +56,12 @@ test('validates file count, text contents, path safety and total size', () => {
   assert.match(validateBrowserBundleInputs(many), /100 project files/)
   assert.match(validateBrowserBundleInputs({ 'src/large.ts': 'x'.repeat(2 * 1024 * 1024 + 1) }), /2 MB/)
   assert.equal(validateBrowserBundleInputs({ 'src/main.ts': 'export const answer = 42' }), null)
+})
+
+
+test('fingerprints project files consistently and detects source changes', () => {
+  const first = { 'src/main.ts': 'console.log(1)', 'src/lib.ts': 'export const x = 1' }
+  const reordered = { 'src/lib.ts': 'export const x = 1', 'src/main.ts': 'console.log(1)' }
+  assert.equal(fingerprintProjectFiles(first), fingerprintProjectFiles(reordered))
+  assert.notEqual(fingerprintProjectFiles(first), fingerprintProjectFiles({ ...first, 'src/main.ts': 'console.log(2)' }))
 })
