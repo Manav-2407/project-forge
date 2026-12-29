@@ -39,6 +39,8 @@ export async function bundleBrowserProject(files, requestedEntry) {
       format: 'iife',
       platform: 'browser',
       target: ['es2020'],
+      jsx: 'automatic',
+      jsxImportSource: 'react',
       logLevel: 'silent',
       legalComments: 'none',
       plugins: [createProjectFilePlugin(files)],
