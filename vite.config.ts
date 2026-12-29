@@ -10,7 +10,6 @@ const reactPreviewRuntime: Plugin = {
   resolveId(source) {
     const assets: Record<string, string> = {
       'virtual:forge-react-runtime/react': 'react/umd/react.production.min.js',
-      'virtual:forge-react-runtime/jsx': 'react/umd/react-jsx-runtime.production.min.js',
       'virtual:forge-react-runtime/dom': 'react-dom/umd/react-dom.production.min.js',
     }
     const asset = assets[source]
