@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Monitor, RefreshCw, Smartphone } from 'lucide-react'
 import { makePreviewDocument } from './previewBuilder.js'
 import { fingerprintProjectFiles } from './browserBundlerCore.js'
+import reactRuntime from 'react/umd/react.production.min.js?raw'
+import reactJsxRuntime from 'react/umd/react-jsx-runtime.production.min.js?raw'
+import reactDomRuntime from 'react-dom/umd/react-dom.production.min.js?raw'
 
 type ProjectFiles = Record<string, string>
 type BundleOutput = { path: string; content: string }
@@ -43,7 +46,9 @@ export default function ProjectPreview({ projectId, projectName }: { projectId: 
   const savedBundle = useMemo(() => readSavedBundle(projectId), [projectId, files, refreshKey])
   const bundleMatches = Boolean(savedBundle && savedBundle.sourceFingerprint === fingerprintProjectFiles(files))
   const bundledOutputs = bundleMatches ? savedBundle?.outputs ?? [] : []
-  const srcDoc = useMemo(() => makePreviewDocument(files, bundledOutputs), [files, bundledOutputs])
+  const usesReact = bundledOutputs.some(output => output.path.endsWith('.js') && output.content.includes('globalThis.React'))
+  const runtimeScripts = usesReact ? [reactRuntime, reactJsxRuntime, reactDomRuntime] : []
+  const srcDoc = useMemo(() => makePreviewDocument(files, bundledOutputs, runtimeScripts), [files, bundledOutputs, usesReact])
   const hasEntry = Boolean(files['index.html']?.trim())
   const hasBundle = bundledOutputs.some(output => output.path.endsWith('.js'))
   const hasStaleBundle = Boolean(savedBundle && !bundleMatches)
