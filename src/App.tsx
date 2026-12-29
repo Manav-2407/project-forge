@@ -66,6 +66,7 @@ function App() {
       const isOldDemoWorkspace = parsed.length === 2 &&
         parsed.some((item: unknown) => Boolean(item && typeof item === 'object' && (item as Record<string, unknown>).id === 'northstar')) &&
         parsed.some((item: unknown) => Boolean(item && typeof item === 'object' && (item as Record<string, unknown>).id === 'luma-studio')) &&
+        !localStorage.getItem('forge-code-files-v1') &&
         !localStorage.getItem('forge-project-files-v1:northstar') &&
         !localStorage.getItem('forge-project-files-v1:luma-studio') &&
         !localStorage.getItem('forge-visual-settings-v1:northstar') &&
