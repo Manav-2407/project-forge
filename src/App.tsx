@@ -171,31 +171,34 @@ function App() {
 
   function createProject() {
     const name = projectName.trim()
-    if (!name) return
+    const idea = projectIdea.trim()
+    if (!name) { window.alert('Enter a project name to continue.'); return }
     if (name.length > 120) { window.alert('Project names must be 120 characters or fewer.'); return }
-    if (projectIdea.length > 1000) { window.alert('Project descriptions must be 1,000 characters or fewer.'); return }
+    if (idea.length > 1000) { window.alert('Project descriptions must be 1,000 characters or fewer.'); return }
     if (projects.length >= 100) { window.alert('A workspace can contain up to 100 projects. Export a backup before removing projects to make room.'); return }
-    const id = crypto.randomUUID()
+
+    const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `forge-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
     const filesKey = `forge-project-files-v1:${id}`
     const newProject: Project = {
-      id,
-      name,
-      description: projectIdea.trim() || 'A new project, ready to take shape',
-      kind: 'Web app',
-      updated: 'Just created',
-      initials: name.charAt(0).toUpperCase(),
-      tone: 'violet',
-      progress: 8,
+      id, name, description: idea || 'A new project, ready to take shape',
+      kind: 'Web app', updated: 'Just created',
+      initials: name.charAt(0).toUpperCase(), tone: 'violet', progress: 8,
     }
     const nextProjects = [newProject, ...projects]
+
     try {
-      localStorage.setItem(filesKey, JSON.stringify(templateFiles(selectedTemplate || name, projectIdea.trim())))
+      const files = templateFiles(selectedTemplate || name, idea)
+      localStorage.setItem(filesKey, JSON.stringify(files))
       localStorage.setItem('forge-projects-v1', JSON.stringify(nextProjects))
-    } catch {
-      try { localStorage.removeItem(filesKey) } catch { /* Preserve the original save failure. */ }
-      window.alert('Forge could not save this project in this browser. Your storage may be full or disabled. Free some browser storage and try again.')
+    } catch (error) {
+      try { localStorage.removeItem(filesKey) } catch { /* Browser storage may be unavailable. */ }
+      const reason = error instanceof Error ? error.message : 'Browser storage is unavailable.'
+      window.alert(`Forge couldn't create this project. ${reason} Check browser storage permissions and try again.`)
       return
     }
+
     setProjects(nextProjects)
     setSelectedProjectId(id)
     setProjectName('')
@@ -432,10 +435,7 @@ function App() {
 
 
         </div>
-        <footer className="footer"><span>FORGE <b>●</b> LOCAL-FIRST BUILDER</span><span>From imagination to implementation.</span><a href="https://github.com/Manav-2407/project-forge" target="_blank" rel="noreferrer">Open source workspace <ArrowUpRight size={12} /></a></footer>
-      </main>
-
-      {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') } }}><div className="create-modal"><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button className="icon-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" onKeyDown={e => { if (e.key === 'Enter') createProject() }} /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button className="secondary-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }}>Cancel</button><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></div>}
+         {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') } }}><form className="create-modal" onSubmit={e => { e.preventDefault(); createProject() }}><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button type="button" className="icon-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus required value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }}>Cancel</button><button type="submit" className="primary-button" disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></form></div>}cel</button><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></div>}
     </div>
   )
 }
