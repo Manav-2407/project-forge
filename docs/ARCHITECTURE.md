@@ -8,7 +8,7 @@
 - Visual editor writes HTML into the selected project's `index.html`.
 - Code Studio edits the project's text files and supports validated project-file import/export with a recovery checkpoint before import.
 - Preview bundles the selected project's HTML, linked local CSS and classic JavaScript into a sandboxed iframe. A restrictive Content Security Policy blocks network access. Matching local TypeScript/JavaScript bundles and React 18 TSX/JSX apps can also run inside that iframe.
-- Code Studio can transpile TypeScript, TSX, JavaScript and JSX syntax to JavaScript in the browser. This is syntax transpilation only: it does not type-check, resolve packages or provide a React runtime.
+- Code Studio's standalone syntax-transpile action can convert TypeScript, TSX, JavaScript and JSX syntax to JavaScript in the browser. That action alone does not type-check or resolve packages. The separate browser bundler supplies the supported React 18 runtime and bundles supported relative project imports for isolated preview.
 - An isolated browser bundler uses esbuild WebAssembly to bundle TypeScript/TSX/JavaScript/JSX entry points and relative project-file imports. It runs in the browser, has file-count and byte limits, rejects unsafe paths and arbitrary package imports, and does not fetch dependencies from the network. React, ReactDOM and the automatic JSX runtime are supplied from pinned React 18 UMD assets bundled with Forge and injected into the sandboxed preview. Code Studio saves successful outputs with a source fingerprint; Live Preview runs only a bundle that still matches the current project files.
 - The bundler supports `.ts`, `.tsx`, `.js`, `.jsx`, `.json` and `.css` modules. React imports are resolved only to the bundled React 18 runtime; all other bare npm package imports remain blocked. Type-checking and production-grade framework builds remain future work.
 - Backend Studio stores a local schema draft and exports PostgreSQL SQL.
@@ -46,13 +46,12 @@ Local storage is not a database, is limited by the browser, and does not sync ac
 
 ## Production integration sequence
 
-1. Add a React runtime and TSX/JSX preview path while preserving iframe isolation and a restrictive Content Security Policy.
-2. Add type-checking and a deliberate dependency strategy; do not silently fetch arbitrary packages.
-3. Add a real account and cloud persistence layer with per-user ownership and row-level security.
-4. Add project version history, recovery and conflict handling.
-5. Add a server-side AI orchestration layer with explicit provider configuration and transparent usage limits.
-6. Add deployment integrations only after users explicitly connect and authorise a hosting provider.
-7. Add monitoring, audit logs, export and deletion workflows.
+1. Add type-checking and a deliberate dependency strategy; do not silently fetch arbitrary packages.
+2. Add a real account and cloud persistence layer with per-user ownership and row-level security.
+3. Add project version history, recovery and conflict handling across devices.
+4. Add a server-side AI orchestration layer with a provider whose current terms permit the intended audience, plus transparent usage limits.
+5. Add deployment integrations only after users explicitly connect and authorise a hosting provider.
+6. Add monitoring, audit logs, export and deletion workflows.
 
 ## Current non-goals
 
