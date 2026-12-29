@@ -106,6 +106,8 @@ function App() {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setSelectedTemplate('')
+        setProjectName('')
+        setProjectIdea('')
         setShowCreate(true)
       }
     }
@@ -369,7 +371,7 @@ function App() {
           <div className="workspace-avatar">M</div>
           <span><strong>My workspace</strong><small>Personal workspace</small></span>
         </div>
-        <button className="create-button" onClick={() => { setSelectedTemplate(''); setShowCreate(true) }}><Plus size={17} /> Create project <span>⌘ K</span></button>
+        <button className="create-button" onClick={() => { setSelectedTemplate(''); setProjectName(''); setProjectIdea(''); setShowCreate(true) }}><Plus size={17} /> Create project <span>⌘ K</span></button>
         <nav className="side-nav">
           {grouped.map(group => (
             <div className="nav-group" key={group}>
@@ -433,7 +435,7 @@ function App() {
         <footer className="footer"><span>FORGE <b>●</b> LOCAL-FIRST BUILDER</span><span>From imagination to implementation.</span><a href="https://github.com/Manav-2407/project-forge" target="_blank" rel="noreferrer">Open source workspace <ArrowUpRight size={12} /></a></footer>
       </main>
 
-      {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { setShowCreate(false); setSelectedTemplate('') } }}><div className="create-modal"><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button className="icon-button" onClick={() => { setShowCreate(false); setSelectedTemplate('') }} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" onKeyDown={e => { if (e.key === 'Enter') createProject() }} /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button className="secondary-button" onClick={() => setShowCreate(false)}>Cancel</button><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></div>}
+      {showCreate && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') } }}><div className="create-modal"><div className="modal-top"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Let's make it real.</h2></div><button className="icon-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }} aria-label="Close dialog"><X size={18} /></button></div><label>Project name<input autoFocus value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="Give your project a name" onKeyDown={e => { if (e.key === 'Enter') createProject() }} /></label><label>What are you building? <span className="optional">OPTIONAL</span><textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A sentence about your idea..." rows={3} /></label><div className="modal-actions"><button className="secondary-button" onClick={() => { setShowCreate(false); setSelectedTemplate(''); setProjectName(''); setProjectIdea('') }}>Cancel</button><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create project <ArrowRight size={15} /></button></div><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></div>}
     </div>
   )
 }
