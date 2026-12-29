@@ -104,7 +104,6 @@ export default function VisualEditor({ projectId, projectName, allowCode, onOpen
     try {
       localStorage.setItem(`forge-visual-settings-v1:${projectId}`, JSON.stringify(settings))
       localStorage.setItem(`forge-project-files-v1:${projectId}`, JSON.stringify(editedFiles))
-      setFiles(editedFiles)
       setSaved(true)
     } catch { setSaved(false) }
   }, [projectId, settings, hasEdited, editedFiles])
