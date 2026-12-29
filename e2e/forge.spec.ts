@@ -209,4 +209,7 @@ test('bundles TypeScript entry points and relative imports in the browser', asyn
   const bundle = JSON.parse(await fs.readFile(path!, 'utf8'))
   expect(bundle.format).toBe('project-forge-browser-bundle')
   expect(bundle.outputs[0].content).toContain('42')
+
+  await page.getByRole('button', { name: 'Live preview', exact: true }).click()
+  await expect(page.frameLocator('iframe[title="E2E Browser Bundler preview"]').locator('body')).toHaveText('42')
 })
