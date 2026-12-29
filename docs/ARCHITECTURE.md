@@ -45,12 +45,12 @@ Local storage is not a database, is limited by the browser, and does not sync ac
 ## Production integration sequence
 
 1. Add a React runtime and TSX/JSX preview path while preserving iframe isolation and a restrictive Content Security Policy.
-3. Add type-checking and a deliberate dependency strategy; do not silently fetch arbitrary packages.
-4. Add a real account and cloud persistence layer with per-user ownership and row-level security.
-5. Add project version history, recovery and conflict handling.
-6. Add a server-side AI orchestration layer with explicit provider configuration and transparent usage limits.
-7. Add deployment integrations only after users explicitly connect and authorise a hosting provider.
-8. Add monitoring, audit logs, export and deletion workflows.
+2. Add type-checking and a deliberate dependency strategy; do not silently fetch arbitrary packages.
+3. Add a real account and cloud persistence layer with per-user ownership and row-level security.
+4. Add project version history, recovery and conflict handling.
+5. Add a server-side AI orchestration layer with explicit provider configuration and transparent usage limits.
+6. Add deployment integrations only after users explicitly connect and authorise a hosting provider.
+7. Add monitoring, audit logs, export and deletion workflows.
 
 ## Current non-goals
 
