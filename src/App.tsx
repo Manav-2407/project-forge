@@ -19,7 +19,6 @@ type Mode = 'Easy' | 'Builder' | 'Developer'
 
 const navigation: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' },
-  { label: 'New project', icon: Plus, group: 'WORKSPACE' },
   { label: 'Templates', icon: Blocks, group: 'WORKSPACE' },
   { label: 'Forge AI', icon: Bot, group: 'BUILD' },
   { label: 'Visual editor', icon: Layers3, group: 'BUILD' },
@@ -57,7 +56,7 @@ function App() {
   const [active, setActive] = useState<Section>('Overview')
   const [mode, setMode] = useState<Mode>(() => { try { const saved = localStorage.getItem('forge-mode-v1'); return saved === 'Easy' || saved === 'Developer' || saved === 'Builder' ? saved : 'Builder' } catch { return 'Builder' } })
   const [query, setQuery] = useState('')
-  const [sortOrder, setSortOrder] = useState<'recent' | 'name' | 'progress'>('recent')
+  const [sortOrder, setSortOrder] = useState<'recent' | 'name'>('recent')
   const [showCreate, setShowCreate] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState('')
   const [projectMenuId, setProjectMenuId] = useState<string | null>(null)
@@ -89,7 +88,7 @@ function App() {
       return starterProjects
     }
   })
-  const [selectedProjectId, setSelectedProjectId] = useState(() => projects[0]?.id ?? 'northstar')
+  const [selectedProjectId, setSelectedProjectId] = useState(() => projects[0]?.id ?? '')
   const [mobileNav, setMobileNav] = useState(false)
   const [prompt, setPrompt] = useState('')
   const [messages, setMessages] = useState<{ role: 'assistant' | 'user'; text: string }[]>([
@@ -111,6 +110,10 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (selectedProjectId && !projects.some(project => project.id === selectedProjectId)) setSelectedProjectId(projects[0]?.id ?? '')
+  }, [projects, selectedProjectId])
+
+  useEffect(() => {
     try {
       localStorage.setItem('forge-projects-v1', JSON.stringify(projects))
     } catch {
@@ -118,7 +121,7 @@ function App() {
     }
   }, [projects])
 
-  const filteredProjects = useMemo(() => { const filtered = projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())); if (sortOrder === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name)); if (sortOrder === 'progress') filtered.sort((a, b) => b.progress - a.progress); return filtered }, [projects, query, sortOrder])
+  const filteredProjects = useMemo(() => { const filtered = projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())); if (sortOrder === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name)); return filtered }, [projects, query, sortOrder])
 
   function templateFiles(title: string, description = '') {
     const isPortfolio = title.toLowerCase().includes('portfolio')
@@ -354,7 +357,7 @@ function App() {
           {grouped.map(group => (
             <div className="nav-group" key={group}>
               <p className="nav-label">{group}</p>
-              {navigation.filter(item => item.group === group && (mode === 'Developer' || (mode === 'Builder' && item.label !== 'Backend studio') || (mode === 'Easy' && item.label !== 'Code studio' && item.label !== 'Backend studio'))).map(item => {
+              {navigation.filter(item => item.group === group && item.label !== 'New project' && (mode === 'Developer' || (mode === 'Builder' && item.label !== 'Backend studio') || (mode === 'Easy' && item.label !== 'Code studio' && item.label !== 'Backend studio'))).map(item => {
                 const Icon = item.icon
                 return <button key={item.label} className={`nav-item ${active === item.label ? 'active' : ''}`} onClick={() => { setActive(item.label); setMobileNav(false) }}><Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>{item.label === 'Forge AI' && <span className="nav-spark">✦</span>}</button>
               })}
@@ -362,14 +365,7 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="usage-card">
-            <div className="usage-top"><span>Workspace usage</span><span className="usage-dot" /></div>
-            <div className="usage-meter"><span /></div>
-            <p>Prototype workspace <strong>Local</strong></p>
-            <small>No cloud usage or billing is connected.</small>
-          </div>
           <a className="help-link" href="https://github.com/Manav-2407/project-forge/blob/main/README.md" target="_blank" rel="noreferrer"><CircleHelp size={16} /> Help & documentation <ArrowUpRight size={13} /></a>
-          <div className="profile-row"><div className="profile-avatar">M</div><div><strong>Manav</strong><small>Workspace owner</small></div></div>
         </div>
       </aside>
 
@@ -378,24 +374,22 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={19} /></button><span className="breadcrumb-muted">Workspace</span><ChevronRight size={14} /><strong>{active}</strong><select className="project-context-select" aria-label="Current project" value={selectedProjectId} onChange={event => setSelectedProjectId(event.target.value)}>{projects.length ? projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>) : <option value="">No projects</option>}</select></div>
-          <div className="topbar-right"><div className="mode-switch" aria-label="Build mode">{(['Easy', 'Builder', 'Developer'] as Mode[]).map(item => <button key={item} className={mode === item ? 'selected' : ''} onClick={() => { setMode(item); if ((item === 'Easy' && (active === 'Code studio' || active === 'Backend studio')) || (item === 'Builder' && active === 'Backend studio')) setActive('Overview') }}>{item}</button>)}</div><a className="icon-button top-help" aria-label="Help and documentation" href="https://github.com/Manav-2407/project-forge/blob/main/README.md" target="_blank" rel="noreferrer"><LifeBuoy size={17} /></a><div className="top-avatar">M</div></div>
+          <div className="topbar-right"><div className="mode-switch" aria-label="Build mode">{(['Easy', 'Builder', 'Developer'] as Mode[]).map(item => <button key={item} className={mode === item ? 'selected' : ''} onClick={() => { setMode(item); if ((item === 'Easy' && (active === 'Code studio' || active === 'Backend studio')) || (item === 'Builder' && active === 'Backend studio')) setActive('Overview') }}>{item}</button>)}</div><a className="icon-button top-help" aria-label="Help and documentation" href="https://github.com/Manav-2407/project-forge/blob/main/README.md" target="_blank" rel="noreferrer"><LifeBuoy size={17} /></a></div>
         </header>
 
         <div className="content-wrap">
           {active === 'Overview' && <section className="overview-page">
-            <div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR CREATIVE WORKSPACE</div><h1>Make something<br /><span>remarkable.</span></h1><p className="welcome-sub">Your next great idea starts here. What are we building today?</p></div><div className="hero-orbit" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core"><Command size={31} /></div><span className="orbit-star star-one">✦</span><span className="orbit-star star-two">✧</span><span className="orbit-star star-three">·</span></div></div>
+            <div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR CREATIVE WORKSPACE</div><h1>Make something<br /><span>remarkable.</span></h1><p className="welcome-sub">Your next great idea starts here. What are we building today?</p></div></div>
             <div className="quick-start">
               <div className="quick-icon"><WandSparkles size={20} /></div>
               <div className="quick-copy"><strong>Start with an idea</strong><span>Describe what you have in mind. We'll help you shape the plan.</span></div>
               <button className="primary-button" onClick={() => setActive('Forge AI')}>Open Forge AI <ArrowRight size={16} /></button>
             </div>
-            <div className="section-heading"><div><h2>Your projects</h2><p>Everything you're working on, in one place.</p></div><button className="text-button" onClick={() => setShowCreate(true)}><Plus size={15} /> New project</button></div>
-            <div className="project-toolbar"><div className="search-box"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a project..." /></div><select className="filter-button" aria-label="Sort projects" value={sortOrder} onChange={event => setSortOrder(event.target.value as 'recent' | 'name' | 'progress')}><option value="recent">Recently updated</option><option value="name">Name A–Z</option><option value="progress">Progress</option></select></div>
+            <div className="section-heading"><div><h2>Your projects</h2><p>Everything you're working on, in one place.</p></div></div>
+            <div className="project-toolbar"><div className="search-box"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a project..." /></div><select className="filter-button" aria-label="Sort projects" value={sortOrder} onChange={event => setSortOrder(event.target.value as 'recent' | 'name')}><option value="recent">Recently added</option><option value="name">Name A–Z</option></select></div>
             <div className="project-grid">
-              {filteredProjects.map(project => <div className="project-card" key={project.id} role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedProjectId(project.id); setActive('Visual editor') } }} onClick={() => { setSelectedProjectId(project.id); setActive('Code studio') }}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => { e.stopPropagation(); setProjectMenuId(current => current === project.id ? null : project.id) }} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button>{projectMenuId === project.id && <div className="project-action-menu" onClick={event => event.stopPropagation()}><button onClick={() => { const nextName = window.prompt('Rename project', project.name); if (nextName?.trim()) setProjects(current => current.map(item => item.id === project.id ? { ...item, name: nextName.trim(), initials: nextName.trim().charAt(0).toUpperCase() } : item)); setProjectMenuId(null) }}>Rename project</button><button className="delete-action" onClick={() => { if (window.confirm(`Delete ${project.name} and its local files from this browser?`)) { setProjects(current => current.filter(item => item.id !== project.id)); try { removeProjectStorage(localStorage, project.id) } catch { /* Continue removing the project from the workspace. */ } if (selectedProjectId === project.id) setSelectedProjectId(projects.find(item => item.id !== project.id)?.id || ''); } setProjectMenuId(null) }}>Delete project</button></div>}</div><div className="project-meta"><span><Clock3 size={13} /> {project.updated}</span><span className="progress-label">{project.progress}%</span></div><div className="project-progress"><span style={{ width: `${project.progress}%` }} /></div></div></div>)}
-              <button className="new-project-card" onClick={() => setShowCreate(true)}><span className="new-project-icon"><Plus size={21} /></span><strong>Create a new project</strong><small>Start from an idea or a template</small></button>
+              {filteredProjects.map(project => <div className="project-card" key={project.id} role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedProjectId(project.id); setActive('Visual editor') } }} onClick={() => { setSelectedProjectId(project.id); setActive('Visual editor') }}><div className={`project-art ${project.tone}`}><div className="art-window"><div className="art-window-bar"><i /><i /><i /></div><div className="art-content"><div /><div /><div /></div></div><span className="project-type">{project.kind}</span></div><div className="project-card-body"><div className="project-title-row"><div><h3>{project.name}</h3><p>{project.description}</p></div><button className="dots-button" onClick={e => { e.stopPropagation(); setProjectMenuId(current => current === project.id ? null : project.id) }} aria-label={`More options for ${project.name}`}><MoreHorizontal size={17} /></button>{projectMenuId === project.id && <div className="project-action-menu" onClick={event => event.stopPropagation()}><button onClick={() => { const nextName = window.prompt('Rename project', project.name); if (nextName?.trim()) setProjects(current => current.map(item => item.id === project.id ? { ...item, name: nextName.trim(), initials: nextName.trim().charAt(0).toUpperCase() } : item)); setProjectMenuId(null) }}>Rename project</button><button className="delete-action" onClick={() => { if (window.confirm(`Delete ${project.name} and its local files from this browser?`)) { setProjects(current => current.filter(item => item.id !== project.id)); try { removeProjectStorage(localStorage, project.id) } catch { /* Continue removing the project from the workspace. */ } if (selectedProjectId === project.id) setSelectedProjectId(projects.find(item => item.id !== project.id)?.id || ''); } setProjectMenuId(null) }}>Delete project</button></div>}</div><div className="project-meta"><span>Saved on this device</span><span className="progress-label">Open project <ArrowUpRight size={12} /></span></div></div></div>)}
             </div>
-            <div className="bottom-grid"><div className="section-heading compact"><div><h2>Explore the studio</h2><p>Tools to take your idea further.</p></div></div><div className="studio-grid"><button onClick={() => setActive('Templates')}><div className="studio-icon purple"><Blocks size={18} /></div><span><strong>Template library</strong><small>Start with a foundation</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Code studio')}><div className="studio-icon blue"><FileCode2 size={18} /></div><span><strong>Code studio</strong><small>Explore your source files</small></span><ArrowUpRight size={15} /></button><button onClick={() => setActive('Publish studio')}><div className="studio-icon green"><Globe2 size={18} /></div><span><strong>Publish studio</strong><small>Prepare for launch</small></span><ArrowUpRight size={15} /></button></div></div>
           </section>}
 
           {active === 'Forge AI' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> YOUR BUILD PARTNER</div><h1>Forge <span>AI.</span></h1><p>Think it through. Shape the plan. Build with purpose.</p></div><div className="assistant-layout"><div className="chat-panel"><div className="chat-header"><div className="assistant-avatar"><Sparkles size={18} /></div><div><strong>Forge assistant</strong><small><span className="status-dot" /> Local planning mode</small></div><span className="chat-model">PROJECT PLANNER</span></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>{message.role === 'assistant' && <div className="message-avatar"><Sparkles size={14} /></div>}<div className="message-bubble">{message.text}</div></div>)}</div><div className="chat-input-wrap"><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt() } }} placeholder="Describe what you want to create..." rows={2} /><div className="chat-input-bottom"><span>Enter to send · Shift + Enter for a new line</span><button onClick={sendPrompt} disabled={!prompt.trim()} aria-label="Send message"><ArrowUpRight size={17} /></button></div></div><p className="prototype-note"><ShieldCheck size={13} /> Local planning helper. No AI API call or external service is connected.</p></div><aside className="plan-panel"><div className="plan-panel-icon"><Activity size={19} /></div><h3>Build with clarity.</h3><p>A strong project begins with a clear problem. Use these prompts to shape your thinking.</p><div className="prompt-suggestions">{['Who is this for, and what do they need?','What is the one thing it must do brilliantly?','What would a useful first version include?'].map(item => <button key={item} onClick={() => setPrompt(item)}>{item}<ArrowUpRight size={14} /></button>)}</div></aside></div></section>}
