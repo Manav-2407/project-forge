@@ -182,3 +182,31 @@ test('compiles the starter TSX source and exports transpiled JavaScript', async 
   expect(build.outputs.some((file: { path: string }) => file.path === 'src/pages/HomePage.js')).toBe(true)
   expect(build.outputs.find((file: { path: string }) => file.path === 'src/pages/HomePage.js').content).toContain('react/jsx-runtime')
 })
+
+
+test('bundles TypeScript entry points and relative imports in the browser', async ({ page }) => {
+  await createProject(page, 'E2E Browser Bundler')
+  await page.getByRole('button', { name: 'Code studio', exact: true }).click()
+
+  await page.getByRole('button', { name: 'New file', exact: true }).click()
+  await page.getByLabel('File path').fill('src/main.ts')
+  await page.getByRole('button', { name: 'Add file', exact: true }).click()
+  await page.getByLabel('Edit src/main.ts').fill("import { answer } from './answer'; console.log(answer)")
+
+  await page.getByRole('button', { name: 'New file', exact: true }).click()
+  await page.getByLabel('File path').fill('src/answer.ts')
+  await page.getByRole('button', { name: 'Add file', exact: true }).click()
+  await page.getByLabel('Edit src/answer.ts').fill('export const answer: number = 42')
+
+  await page.getByRole('button', { name: 'Bundle project', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Bundle generated', { timeout: 30000 })
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export bundle', exact: true }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('e2e-browser-bundler-browser-bundle.json')
+  const path = await download.path()
+  const fs = await import('node:fs/promises')
+  const bundle = JSON.parse(await fs.readFile(path!, 'utf8'))
+  expect(bundle.format).toBe('project-forge-browser-bundle')
+  expect(bundle.outputs[0].content).toContain('42')
+})
