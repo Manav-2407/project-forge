@@ -1,4 +1,4 @@
-const EXTENSIONS = ['.ts', '.js', '.json', '.css']
+const EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js', '.json', '.css']
 const INDEX_FILES = EXTENSIONS.map(extension => 'index' + extension)
 
 function normalisePath(path) {
@@ -36,6 +36,7 @@ export function createProjectFilePlugin(files) {
             : { errors: [{ text: 'Entry file "' + args.path + '" was not found in this project.' }] }
         }
 
+        if (['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'].includes(args.path)) { return { path: args.path, namespace: 'forge-react-runtime' } }
         if (args.namespace !== 'forge-project') return undefined
         if (!args.path.startsWith('./') && !args.path.startsWith('../')) {
           return { errors: [{ text: 'Package import "' + args.path + '" is not supported in the local browser bundler. Only relative project imports are allowed.' }] }
@@ -46,11 +47,21 @@ export function createProjectFilePlugin(files) {
         return { path: resolved, namespace: 'forge-project' }
       })
 
+      build.onLoad({ filter: /.*/, namespace: 'forge-react-runtime' }, args => {
+        const exports = {
+          'react': 'const React = globalThis.React; export default React; export const Children = React.Children, Component = React.Component, Fragment = React.Fragment, Profiler = React.Profiler, PureComponent = React.PureComponent, StrictMode = React.StrictMode, Suspense = React.Suspense, cloneElement = React.cloneElement, createContext = React.createContext, createElement = React.createElement, createFactory = React.createFactory, createRef = React.createRef, forwardRef = React.forwardRef, isValidElement = React.isValidElement, lazy = React.lazy, memo = React.memo, startTransition = React.startTransition, useCallback = React.useCallback, useContext = React.useContext, useDebugValue = React.useDebugValue, useDeferredValue = React.useDeferredValue, useEffect = React.useEffect, useId = React.useId, useImperativeHandle = React.useImperativeHandle, useInsertionEffect = React.useInsertionEffect, useLayoutEffect = React.useLayoutEffect, useMemo = React.useMemo, useReducer = React.useReducer, useRef = React.useRef, useState = React.useState, useSyncExternalStore = React.useSyncExternalStore, useTransition = React.useTransition, version = React.version;',
+          'react-dom': 'const ReactDOM = globalThis.ReactDOM; export default ReactDOM; export const createPortal = ReactDOM.createPortal, flushSync = ReactDOM.flushSync, version = ReactDOM.version;',
+          'react-dom/client': 'const ReactDOM = globalThis.ReactDOM; export const createRoot = ReactDOM.createRoot, hydrateRoot = ReactDOM.hydrateRoot;',
+          'react/jsx-runtime': 'const Runtime = globalThis.ReactJSXRuntime; export const Fragment = Runtime.Fragment, jsx = Runtime.jsx, jsxs = Runtime.jsxs;',
+          'react/jsx-dev-runtime': 'const Runtime = globalThis.ReactJSXRuntime; export const Fragment = Runtime.Fragment, jsxDEV = Runtime.jsxDEV;',
+        }
+        return { contents: exports[args.path], loader: 'js' }
+      })
       build.onLoad({ filter: /.*/, namespace: 'forge-project' }, args => {
         const contents = files[args.path]
         if (typeof contents !== 'string') return { errors: [{ text: 'Project file "' + args.path + '" is missing or is not text.' }] }
         const extension = args.path.slice(args.path.lastIndexOf('.')).toLowerCase()
-        const loader = extension === '.ts' ? 'ts' : extension === '.json' ? 'json' : extension === '.css' ? 'css' : 'js'
+        const loader = extension === '.tsx' ? 'tsx' : extension === '.ts' ? 'ts' : extension === '.jsx' ? 'jsx' : extension === '.json' ? 'json' : extension === '.css' ? 'css' : 'js'
         return { contents, loader, resolveDir: args.path.split('/').slice(0, -1).join('/') }
       })
     },
@@ -62,7 +73,7 @@ export function chooseProjectEntry(files, requestedEntry) {
     const entry = normalisePath(requestedEntry)
     return entry && Object.prototype.hasOwnProperty.call(files, entry) ? entry : null
   }
-  const candidates = ['src/main.ts', 'src/index.ts', 'main.ts', 'index.ts', 'src/main.js', 'src/index.js', 'main.js', 'index.js']
+  const candidates = ['src/main.tsx', 'src/index.tsx', 'main.tsx', 'index.tsx', 'src/main.jsx', 'src/index.jsx', 'main.jsx', 'index.jsx', 'src/main.ts', 'src/index.ts', 'main.ts', 'index.ts', 'src/main.js', 'src/index.js', 'main.js', 'index.js']
   return candidates.find(path => Object.prototype.hasOwnProperty.call(files, path)) ?? null
 }
 
