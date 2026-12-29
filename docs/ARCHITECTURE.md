@@ -7,8 +7,10 @@
 - Each project has a stable ID and its own file workspace.
 - Visual editor writes HTML into the selected project's `index.html`.
 - Code Studio edits the project's text files and supports validated project-file import/export with a recovery checkpoint before import.
-- Preview bundles the selected project's HTML, linked local CSS and classic JavaScript into a sandboxed iframe. A restrictive Content Security Policy blocks network access; framework files such as TSX remain uncompiled.
-- Code Studio can transpile TypeScript, TSX, JavaScript and JSX syntax to JavaScript in the browser. This is syntax transpilation only: it does not type-check, resolve packages, bundle dependencies or execute a complete React application.
+- Preview bundles the selected project's HTML, linked local CSS and classic JavaScript into a sandboxed iframe. A restrictive Content Security Policy blocks network access; framework files such as TSX are not executed by this preview.
+- Code Studio can transpile TypeScript, TSX, JavaScript and JSX syntax to JavaScript in the browser. This is syntax transpilation only: it does not type-check, resolve packages or provide a React runtime.
+- An isolated browser bundler foundation uses esbuild WebAssembly to bundle a TypeScript/JavaScript entry point and its relative project-file imports. It runs in the browser, has file-count and byte limits, rejects unsafe paths and bare package imports, and does not fetch dependencies from the network. This engine is a foundation module; it is not yet wired into the Code Studio or Live Preview interface.
+- The initial bundler intentionally supports `.ts`, `.js`, `.json` and `.css` modules only. TSX/JSX execution, React runtime integration, npm package resolution, type-checking and production-grade framework builds remain future work.
 - Backend Studio stores a local schema draft and exports PostgreSQL SQL.
 - Publish Studio stores a launch checklist and exports a standalone HTML file with local CSS and classic JavaScript bundled.
 - Settings exports and restores a complete JSON workspace backup.
@@ -30,6 +32,9 @@ Local storage is not a database, is limited by the browser, and does not sync ac
 
 - Preview runs inside an iframe sandbox.
 - User-supplied HTML and CSS are treated as project content, not trusted application code.
+- The browser bundler resolves only relative imports within the supplied project file map. Bare package imports and network resolution are rejected.
+- Bundled output is code from the user's own project; it must continue to be displayed only in the existing isolated preview boundary, never evaluated in the Forge application context.
+- Bundler input is limited to 100 files and 2 MB of text source per build.
 - SQL identifiers are normalised and quoted before export; schema drafts are validated for supported types, duplicate names and primary-key consistency.
 - Workspace restore validates project file paths, file sizes, visual settings, schema drafts, release checklist values and checkpoint contents before replacing local data.
 - Workspace restore uses a tested rollback helper to recover the previous Forge-owned browser storage entries if a write fails.
@@ -39,13 +44,15 @@ Local storage is not a database, is limited by the browser, and does not sync ac
 
 ## Production integration sequence
 
-1. Add a real account and cloud persistence layer with per-user ownership and row-level security.
-2. Add project version history, recovery and conflict handling.
-3. Add a server-side AI orchestration layer with explicit provider configuration and transparent usage limits.
-4. Add a real build runner for supported frameworks in an isolated environment.
-5. Add deployment integrations only after users explicitly connect and authorise a hosting provider.
-6. Add monitoring, audit logs, export and deletion workflows.
+1. Wire the browser bundler into Code Studio with explicit entry-point selection and downloadable output.
+2. Add a React runtime and TSX/JSX preview path while preserving iframe isolation and a restrictive Content Security Policy.
+3. Add type-checking and a deliberate dependency strategy; do not silently fetch arbitrary packages.
+4. Add a real account and cloud persistence layer with per-user ownership and row-level security.
+5. Add project version history, recovery and conflict handling.
+6. Add a server-side AI orchestration layer with explicit provider configuration and transparent usage limits.
+7. Add deployment integrations only after users explicitly connect and authorise a hosting provider.
+8. Add monitoring, audit logs, export and deletion workflows.
 
 ## Current non-goals
 
-This prototype does not provide multi-user accounts, cloud sync, real AI inference, framework compilation, live database provisioning, custom domains, hosting, or one-click deployment. UI labels and documentation must continue to distinguish local prototype features from production services.
+This prototype does not provide multi-user accounts, cloud sync, real AI inference, React runtime execution, npm package installation/resolution, live database provisioning, custom domains, hosting, or one-click deployment. UI labels and documentation must continue to distinguish local prototype features from production services.
