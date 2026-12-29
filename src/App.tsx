@@ -246,10 +246,47 @@ function App() {
   function sendPrompt() {
     const idea = prompt.trim()
     if (!idea) return
-    const audienceMatch = idea.match(/\bfor\s+([^,.!?]+)/i)
-    const audience = audienceMatch?.[1]?.trim() || 'the people who experience this problem'
     const lower = idea.toLowerCase()
-    const productType = lower.includes('website') ? 'Website' : lower.includes('mobile') ? 'Mobile app' : 'Web application'
+    const addReply = (text: string) => {
+      setMessages(current => [...current, { role: 'user', text: idea }, { role: 'assistant', text }])
+      setPrompt('')
+    }
+
+    if (/^(hi|hello|hey|good morning|good afternoon|good evening|hiya|yo)[!. ]*$/i.test(idea)) {
+      addReply("Hello! I'm Forge's local planning assistant. I can help shape an app or website idea into a practical first plan. What are you thinking of building?")
+      return
+    }
+
+    if (/^(what can you do|help|how do you work|what is forge)[?! .]*$/i.test(idea)) {
+      addReply("I can help you clarify an app or website idea, identify its audience, outline the main features and screens, and save a project brief into your selected workspace. I work locally in this browser; I am not connected to a live AI model, cloud service or external account.")
+      return
+    }
+
+    const soundsLikeIdea = /\b(build|create|make|design|develop|website|web app|application|mobile app|platform|tool|dashboard|system|app)\b/i.test(idea)
+    if (!soundsLikeIdea && idea.split(/\s+/).length < 7) {
+      addReply("I can help with that, but I need a little more context. Are you describing an app or website you want to build? Tell me who it should help and what problem it should solve.")
+      return
+    }
+
+    const audienceMatch = idea.match(/\bfor\s+([^,.!?]+)/i)
+    const audience = audienceMatch?.[1]?.trim() || 'your intended users'
+    const productType = /\b(mobile|android|ios)\b/i.test(idea) ? 'Mobile app' : /\bwebsite|landing page|portfolio\b/i.test(idea) ? 'Website' : 'Web application'
+    const domain = /\b(student|school|study|education|learn|teacher)\b/i.test(idea) ? 'education'
+      : /\b(shop|store|sell|product|ecommerce|e-commerce)\b/i.test(idea) ? 'shopping'
+      : /\b(task|todo|to-do|productivity|habit|schedule|planner)\b/i.test(idea) ? 'productivity'
+      : /\b(money|finance|budget|expense|saving)\b/i.test(idea) ? 'finance'
+      : /\b(health|fitness|workout)\b/i.test(idea) ? 'wellness'
+      : 'general'
+
+    const featureSets: Record<string, string[]> = {
+      education: ['A clear learning home with subjects or topics.', 'A focused lesson, practice or revision workflow.', 'Progress tracking with saved learning activity.', 'Helpful feedback and explanations.', 'Simple settings and data controls.'],
+      shopping: ['A browsable product or service catalogue.', 'Search, filters and clear item details.', 'A basket or enquiry flow (use demo data first).', 'Order or enquiry status for the user.', 'Accessible settings and support.'],
+      productivity: ['A personal dashboard showing what matters next.', 'A quick way to add, organise and complete items.', 'Useful reminders or status feedback (local first).', 'A history or progress view.', 'Simple settings and data export.'],
+      finance: ['A dashboard with clear summaries.', 'A form to record sample income or expenses.', 'Categories and searchable transaction history.', 'Charts or summaries with transparent calculations.', 'Local data export and privacy controls.'],
+      wellness: ['A simple personal dashboard.', 'A way to record general activities or goals.', 'Progress views that avoid judgement or pressure.', 'Clear reminders and useful feedback.', 'Privacy and data controls.'],
+      general: ['A clear welcome and onboarding flow.', 'The main task users came to complete.', 'A personal workspace to review saved work.', 'Useful success, empty and error states.', 'Settings, export and data controls.'],
+    }
+    const features = featureSets[domain]
     const plan = [
       '# Project brief',
       '',
@@ -258,35 +295,31 @@ function App() {
       `**Primary audience:** ${audience}`,
       '',
       '## Product objective',
-      `Create a clear, dependable first version that helps ${audience} solve the main problem described above.`,
+      `Create a focused ${productType.toLowerCase()} that helps ${audience} with the problem described in the idea. Start with the core task and keep the first release straightforward.`,
       '',
-      '## MVP feature set',
-      '1. **Welcome and onboarding** — explain the value and help a new user get started.',
-      '2. **Core workflow** — make the main task easy to complete from beginning to end.',
-      '3. **Personal workspace** — let users review, update and organise their work.',
-      '4. **Useful feedback** — show clear success, empty, loading and error states.',
-      '5. **Settings and data controls** — make preferences, export and deletion understandable.',
+      '## Suggested MVP features',
+      ...features.map((feature, index) => `${index + 1}. ${feature}`),
       '',
       '## Suggested first screens',
-      '- Home / landing page',
-      '- Main dashboard',
-      '- Core task or editor screen',
-      '- Details / history screen',
+      '- Home / dashboard',
+      '- Main task or workflow',
+      '- Details / history',
+      '- Progress or overview',
       '- Settings and help',
       '',
       '## Build sequence',
-      '1. Confirm the user and the exact problem.',
-      '2. Sketch the core workflow before adding secondary features.',
-      '3. Build the smallest useful version with sample data.',
-      '4. Test the workflow on desktop and mobile.',
-      '5. Add authentication and cloud storage only when the product needs them.',
+      '1. Confirm the exact user and problem.',
+      '2. Map the shortest useful user journey.',
+      '3. Build the core workflow with sample data.',
+      '4. Test keyboard, phone and tablet layouts.',
+      '5. Add accounts or cloud services only if the product genuinely needs them.',
       '',
       '## Decisions to validate',
-      '- What is the single most important action a user must complete?',
-      '- What information must be saved?',
-      '- Which features can wait until after the first useful release?',
+      '- What is the single most important action?',
+      '- What information must be saved, and for how long?',
+      '- Which features can wait until after the first useful version?',
       '',
-      '> This starter brief was generated locally from your prompt. It is not an AI model response and has not been sent to an external service.'
+      '> This brief was generated by Forge\'s local rules-based planner. It is not a live AI model response, and your prompt was not sent to an external service.'
     ].join('\n')
     setMessages(current => [...current, { role: 'user', text: idea }, { role: 'assistant', text: plan }])
     try {
