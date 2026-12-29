@@ -47,6 +47,8 @@ See [deployment notes](docs/DEPLOYMENT.md) for what the current static export in
 
 See [architecture notes](docs/ARCHITECTURE.md) for the local storage model and security boundaries.
 
+See [external integration readiness](docs/INTEGRATION-READINESS.md) for the approval and safety requirements before connecting an AI provider or cloud account.
+
 ## Principles
 
 1. Users should understand what the platform is doing.
