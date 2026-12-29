@@ -212,4 +212,11 @@ test('bundles TypeScript entry points and relative imports in the browser', asyn
 
   await page.getByRole('button', { name: 'Live preview', exact: true }).click()
   await expect(page.frameLocator('iframe[title="E2E Browser Bundler preview"]').locator('body')).toHaveText('42')
+
+  await page.getByRole('button', { name: 'Code studio', exact: true }).click()
+  await page.locator('[title="src/answer.ts"]').click()
+  await page.getByLabel('Edit src/answer.ts').fill('export const answer: number = 43')
+  await page.getByRole('button', { name: 'Live preview', exact: true }).click()
+  await expect(page.getByText('Build out of date')).toBeVisible()
+  await expect(page.frameLocator('iframe[title="E2E Browser Bundler preview"]').locator('body')).not.toHaveText('42')
 })
