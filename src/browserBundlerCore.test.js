@@ -15,7 +15,7 @@ function createPluginHarness(files) {
 test('chooses a conventional TypeScript entry point', () => {
   assert.equal(chooseProjectEntry({ 'src/main.ts': 'import "./app"' }), 'src/main.ts')
   assert.equal(chooseProjectEntry({ 'index.js': 'console.log(1)' }), 'index.js')
-  assert.equal(chooseProjectEntry({ 'src/App.tsx': 'export default 1' }), null)
+  assert.equal(chooseProjectEntry({ 'src/App.tsx': 'export default 1' }), 'src/App.tsx')
 })
 
 test('resolves relative imports from the importing file', () => {
@@ -40,7 +40,11 @@ test('rejects unresolved and escaping relative imports', () => {
 })
 
 test('loads source with the correct esbuild loader', () => {
-  const harness = createPluginHarness({ 'src/main.ts': 'const answer: number = 42' })
+  const harness = createPluginHarness({ 'src/main.tsx': 'const answer: number = 42' })
+  const tsxLoader = harness.loaders[0].callback
+  assert.deepEqual(tsxLoader({ path: 'src/main.tsx' }), { contents: 'const answer: number = 42', loader: 'tsx', resolveDir: 'src' })
+
+  const tsHarness = createPluginHarness({ 'src/main.ts': 'const answer: number = 42' })
   const loader = harness.loaders[0].callback
   assert.deepEqual(loader({ path: 'src/main.ts' }), {
     contents: 'const answer: number = 42',
@@ -64,4 +68,21 @@ test('fingerprints project files consistently and detects source changes', () =>
   const reordered = { 'src/lib.ts': 'export const x = 1', 'src/main.ts': 'console.log(1)' }
   assert.equal(fingerprintProjectFiles(first), fingerprintProjectFiles(reordered))
   assert.notEqual(fingerprintProjectFiles(first), fingerprintProjectFiles({ ...first, 'src/main.ts': 'console.log(2)' }))
+})
+
+
+test('resolves React runtime imports locally while rejecting other package imports', () => {
+  const harness = createPluginHarness({ 'src/main.tsx': '' })
+  const resolver = harness.resolvers[0].callback
+  assert.deepEqual(resolver({ kind: 'import-statement', path: 'react/jsx-runtime', importer: 'src/main.tsx', namespace: 'forge-project' }), { path: 'react/jsx-runtime', namespace: 'forge-react-runtime' })
+  assert.deepEqual(resolver({ kind: 'import-statement', path: 'react-dom/client', importer: 'src/main.tsx', namespace: 'forge-project' }), { path: 'react-dom/client', namespace: 'forge-react-runtime' })
+  assert.match(resolver({ kind: 'import-statement', path: 'some-package', importer: 'src/main.tsx', namespace: 'forge-project' }).errors[0].text, /Only relative project imports are allowed/)
+})
+
+test('loads virtual React and JSX runtime modules from the isolated preview globals', () => {
+  const harness = createPluginHarness({ 'src/main.tsx': '' })
+  const loader = harness.loaders.find(item => item.options.namespace === 'forge-react-runtime').callback
+  assert.match(loader({ path: 'react' }).contents, /globalThis.React/)
+  assert.match(loader({ path: 'react-dom/client' }).contents, /createRoot/)
+  assert.match(loader({ path: 'react/jsx-runtime' }).contents, /globalThis.ReactJSXRuntime/)
 })
