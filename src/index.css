@@ -286,4 +286,4 @@
 .advanced-build-tools>summary strong{font-size:11px}
 .advanced-build-tools>summary small{font-size:10px;color:#8792a5}
 .advanced-chevron{width:24px;height:24px;border:1px solid #343b4b;border-radius:7px;display:grid;place-items:center;color:#b9a8f2}
-.advanced-build-tools[open]>.advanced-chevron{transform:rotate(45deg)}
+.advanced-build-tools[open] .advanced-chevron{transform:rotate(45deg)}
