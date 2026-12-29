@@ -282,7 +282,8 @@ function App() {
         const message = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string' ? data.error : 'The AI service could not complete that request.'
         throw new Error(message)
       }
-      setMessages(current => [...current, { role: 'assistant', text: data.reply }])
+      const reply = data.reply
+      setMessages(current => [...current, { role: 'assistant', text: reply }])
     } catch (error) {
       setMessages(current => [...current, { role: 'assistant', text: error instanceof Error ? `I could not reach the AI service. ${error.message}` : 'I could not reach the AI service. Please try again.' }])
     } finally {
