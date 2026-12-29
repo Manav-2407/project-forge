@@ -191,7 +191,7 @@ test('bundles TypeScript entry points and relative imports in the browser', asyn
   await page.getByRole('button', { name: 'New file', exact: true }).click()
   await page.getByLabel('File path').fill('src/main.ts')
   await page.getByRole('button', { name: 'Add file', exact: true }).click()
-  await page.getByLabel('Edit src/main.ts').fill("import { answer } from './answer'; console.log(answer)")
+  await page.getByLabel('Edit src/main.ts').fill("import { answer } from './answer'; document.body.textContent = String(answer)")
 
   await page.getByRole('button', { name: 'New file', exact: true }).click()
   await page.getByLabel('File path').fill('src/answer.ts')
