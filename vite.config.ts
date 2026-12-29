@@ -24,5 +24,6 @@ const reactPreviewRuntime: Plugin = {
 }
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === 'true' ? '/project-forge/' : '/',
   plugins: [reactPreviewRuntime, react()],
 })
