@@ -79,3 +79,25 @@ export function validateBrowserBundleInputs(files) {
   if (totalBytes > 2 * 1024 * 1024) return 'Project files exceed the 2 MB browser bundling limit.'
   return null
 }
+
+
+/**
+ * A deterministic freshness fingerprint for deciding whether a saved bundle
+ * still matches the current project files. This is not a security hash.
+ */
+export function fingerprintProjectFiles(files) {
+  const entries = Object.entries(files || {}).sort(([left], [right]) => left.localeCompare(right))
+  let first = 0x811c9dc5
+  let second = 0x9e3779b9
+  let index = 0
+  for (const [path, content] of entries) {
+    const value = path + '\\0' + content + '\\0'
+    for (let offset = 0; offset < value.length; offset += 1) {
+      const code = value.charCodeAt(offset)
+      first = Math.imul(first ^ code, 0x01000193)
+      second = Math.imul(second ^ (code + index), 0x85ebca6b)
+      index += 1
+    }
+  }
+  return first.toString(16).padStart(8, '0') + second.toString(16).padStart(8, '0')
+}
