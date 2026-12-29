@@ -45,7 +45,7 @@ test('loads source with the correct esbuild loader', () => {
   assert.deepEqual(tsxLoader({ path: 'src/main.tsx' }), { contents: 'const answer: number = 42', loader: 'tsx', resolveDir: 'src' })
 
   const tsHarness = createPluginHarness({ 'src/main.ts': 'const answer: number = 42' })
-  const loader = harness.loaders[0].callback
+  const loader = tsHarness.loaders[0].callback
   assert.deepEqual(loader({ path: 'src/main.ts' }), {
     contents: 'const answer: number = 42',
     loader: 'ts',
