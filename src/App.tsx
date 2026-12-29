@@ -40,10 +40,7 @@ type Project = {
   progress: number
 }
 
-const starterProjects: Project[] = [
-  { id: 'northstar', name: 'Northstar', description: 'Personal finance dashboard', kind: 'Web app', updated: 'Edited recently', initials: 'N', tone: 'violet', progress: 72 },
-  { id: 'luma-studio', name: 'Luma Studio', description: 'Creative agency landing page', kind: 'Website', updated: 'Edited recently', initials: 'L', tone: 'blue', progress: 46 },
-]
+const starterProjects: Project[] = []
 
 const templates = [
   { title: 'SaaS dashboard', detail: 'A polished home for your product', category: 'Web app', icon: LayoutDashboard, color: 'purple' },
@@ -65,9 +62,17 @@ function App() {
   const [projects, setProjects] = useState<Project[]>(() => {
     try {
       const saved = localStorage.getItem('forge-projects-v1')
-      if (!saved) return starterProjects
+      if (!saved) return []
       const parsed: unknown = JSON.parse(saved)
-      if (!Array.isArray(parsed)) return starterProjects
+      if (!Array.isArray(parsed)) return []
+      const isOldDemoWorkspace = parsed.length === 2 &&
+        parsed.some((item: unknown) => Boolean(item && typeof item === 'object' && (item as Record<string, unknown>).id === 'northstar')) &&
+        parsed.some((item: unknown) => Boolean(item && typeof item === 'object' && (item as Record<string, unknown>).id === 'luma-studio')) &&
+        !localStorage.getItem('forge-project-files-v1:northstar') &&
+        !localStorage.getItem('forge-project-files-v1:luma-studio') &&
+        !localStorage.getItem('forge-visual-settings-v1:northstar') &&
+        !localStorage.getItem('forge-visual-settings-v1:luma-studio')
+      if (isOldDemoWorkspace) return []
       return parsed
         .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null && !Array.isArray(item))
         .map((project, index) => {
@@ -85,7 +90,7 @@ function App() {
           }
         })
     } catch {
-      return starterProjects
+      return []
     }
   })
   const [selectedProjectId, setSelectedProjectId] = useState(() => projects[0]?.id ?? '')
@@ -124,38 +129,38 @@ function App() {
   const filteredProjects = useMemo(() => { const filtered = projects.filter(project => `${project.name} ${project.description}`.toLowerCase().includes(query.toLowerCase())); if (sortOrder === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name)); return filtered }, [projects, query, sortOrder])
 
   function templateFiles(title: string, description = '') {
-    const isPortfolio = title.toLowerCase().includes('portfolio')
-    const isDashboard = title.toLowerCase().includes('dashboard')
-    const isAi = title.toLowerCase().includes('ai')
-    const heading = isPortfolio ? 'A collection of work worth sharing.' : isDashboard ? 'Your work, in one clear view.' : isAi ? 'A calmer way to work with AI.' : 'A better way to bring your idea to life.'
-    const subtitle = description || (isPortfolio ? 'Selected projects, thoughtful process, and the details behind each result.' : isDashboard ? 'See what matters, understand your progress, and decide what comes next.' : isAi ? 'Bring your tools, ideas and workflows together in one focused workspace.' : 'Everything you need to get started, thoughtfully organised in one place.')
-    const accent = isPortfolio ? '#60a5fa' : isDashboard ? '#a78bfa' : isAi ? '#5eead4' : '#a78bfa'
-    const background = '#0b0d14'
-    const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;')
-    const safeSubtitle = subtitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;')
-    const html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="${safeSubtitle}" />
-  <title>${safeTitle}</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <nav class="nav"><a class="brand" href="#">${safeTitle}</a><a href="#about">About</a><a href="#work">Explore</a></nav>
-  <main class="hero">
-    <span class="eyebrow">MADE WITH PROJECT FORGE</span>
-    <h1>${heading}</h1>
-    <p>${safeSubtitle}</p>
-    <a class="cta" href="#work">Get started <span>↗</span></a>
-  </main>
-  <section id="work" class="features"><article><b>01</b><h2>Start with clarity</h2><p>Focus on the problem and the people you want to help.</p></article><article><b>02</b><h2>Build with purpose</h2><p>Turn the important parts into a simple, useful experience.</p></article><article><b>03</b><h2>Keep improving</h2><p>Learn from feedback and make each iteration better.</p></article></section>
-  <footer id="about">A thoughtful beginning. Built with Forge.</footer>
-</body>
-</html>`
-    const css = `:root{font-family:Inter,system-ui,sans-serif;color:#f4f2ff;background:${background};font-synthesis:none}*{box-sizing:border-box}body{margin:0}.nav{height:76px;max-width:1120px;margin:auto;padding:0 28px;display:flex;align-items:center;gap:28px;color:#aeb5c8;font-size:13px}.nav .brand{margin-right:auto;color:#fff;font-weight:700;font-size:16px}.hero{max-width:1120px;margin:auto;padding:clamp(90px,14vw,170px) 28px 110px}.eyebrow{color:${accent};font-size:11px;letter-spacing:3px;font-weight:700}.hero h1{max-width:850px;margin:24px 0;font-size:clamp(46px,8vw,92px);letter-spacing:-.06em;line-height:.98}.hero p{max-width:600px;color:#aeb5c8;font-size:clamp(17px,2vw,21px);line-height:1.7}.cta{display:inline-flex;gap:22px;align-items:center;margin-top:28px;padding:14px 20px;border-radius:8px;background:${accent};color:#11101a;font-weight:700}.features{max-width:1120px;margin:auto;padding:40px 28px 100px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.features article{padding:25px;border:1px solid #282e3c;border-radius:12px;background:#111722}.features b{color:${accent};font-size:11px}.features h2{font-size:18px;margin:28px 0 10px}.features p,footer{color:#929bad;font-size:13px;line-height:1.7}footer{border-top:1px solid #282e3c;padding:28px;text-align:center}@media(max-width:700px){.nav{gap:13px;font-size:11px}.features{grid-template-columns:1fr}.hero{padding-top:90px}}`
-    return { 'index.html': html, 'styles.css': css, 'README.md': `# ${title}\n\n${subtitle}\n\nCreated with Project Forge.\n` }
+    const key = title.toLowerCase()
+    const kind = key.includes('dashboard') ? 'dashboard' : key.includes('portfolio') ? 'portfolio' : key.includes('ai') ? 'ai' : 'landing'
+    const fallback = kind === 'dashboard' ? 'A clear overview of your work, priorities and progress.'
+      : kind === 'portfolio' ? 'Selected work, thoughtful process and the details behind each result.'
+      : kind === 'ai' ? 'A focused workspace for turning rough ideas into useful plans.'
+      : 'A clear, confident home for your next big idea.'
+    const subtitle = description.trim() || fallback
+    const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+    const safeTitle = escape(title)
+    const safeSubtitle = escape(subtitle)
+    let body = ''
+    let css = ''
+    let js = ''
+
+    if (kind === 'dashboard') {
+      body = "<div class='app-shell'><aside class='sidebar'><a class='brand' href='#'>"+safeTitle+"</a><span class='side-label'>WORKSPACE</span><a class='side-link active' href='#overview'>Overview</a><a class='side-link' href='#tasks'>My tasks</a><a class='side-link' href='#activity'>Activity</a><div class='side-bottom'>Your workspace</div></aside><main class='dashboard' id='overview'><header class='topbar'><div><span class='eyebrow'>YOUR WORKSPACE</span><h1>Good work starts with clarity.</h1><p>"+safeSubtitle+"</p></div><span class='avatar'>"+escape(title.charAt(0).toUpperCase())+"</span></header><section class='stats'><article><span>IN PROGRESS</span><strong>04</strong><small>Keep your momentum</small></article><article><span>COMPLETED</span><strong>12</strong><small>Work shipped</small></article><article><span>FOCUS TIME</span><strong>8.5h</strong><small>This week</small></article></section><section class='task-panel' id='tasks'><div class='section-head'><div><span class='eyebrow'>YOUR PRIORITIES</span><h2>Tasks for today</h2></div><span class='demo-tag'>INTERACTIVE DEMO</span></div><form id='task-form'><input id='task-input' maxlength='100' placeholder='Add a task...' aria-label='New task' required><button type='submit'>Add task</button></form><ul id='task-list'><li><label><input type='checkbox'> Review the project brief</label><span>Today</span></li><li><label><input type='checkbox'> Refine the first screen</label><span>Today</span></li><li><label><input type='checkbox'> Share progress with the team</label><span>Tomorrow</span></li></ul></section><section class='bottom-note' id='activity'><strong>A useful next step</strong><p>Keep the next action small, clear and easy to finish.</p></section></main></div>"
+      css = ".app-shell{min-height:100vh;display:grid;grid-template-columns:220px 1fr}.sidebar{padding:30px 20px;background:#101522;border-right:1px solid #273047;display:flex;flex-direction:column;gap:14px}.brand{font-size:19px;font-weight:700;color:#fff;margin-bottom:38px}.side-label,.eyebrow,.stats article>span{font-size:10px;letter-spacing:1.7px;color:#929db2;font-weight:700}.side-link{padding:11px 12px;border-radius:8px;color:#aab4c8;font-size:13px}.side-link.active{background:#252e47;color:#fff}.side-bottom{margin-top:auto;color:#8792a8;font-size:12px}.dashboard{padding:38px;max-width:1200px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.topbar h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;margin:12px 0}.topbar p{color:#9ba7bd;max-width:540px;line-height:1.7}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#433b70;color:#fff;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0}.stats article,.task-panel,.bottom-note{border:1px solid #293249;background:#151c2b;border-radius:14px;padding:20px}.stats strong{display:block;font-size:32px;margin:12px 0 5px}.stats small,.task-panel li>span,.bottom-note p{color:#9ba7bd;font-size:12px}.task-panel{max-width:760px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.section-head h2{margin:8px 0 18px}.demo-tag{font-size:9px;letter-spacing:1px;color:#a99bff;border:1px solid #554b7c;padding:6px 8px;border-radius:20px}#task-form{display:flex;gap:9px}#task-form input{flex:1;min-width:0;background:#0d1320;border:1px solid #303a52;border-radius:8px;padding:12px;color:#fff}#task-form button,.primary-cta{border:0;border-radius:8px;background:#a78bfa;color:#171326;font-weight:700;padding:11px 16px}#task-list{padding:0;list-style:none}#task-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px solid #293249;font-size:13px}#task-list label{display:flex;align-items:center;gap:10px}#task-list input{accent-color:#a78bfa}.bottom-note{margin-top:18px;max-width:760px}.bottom-note p{margin-bottom:0}@media(max-width:760px){.app-shell{grid-template-columns:1fr}.sidebar{display:none}.dashboard{padding:22px 16px}.stats{grid-template-columns:1fr}.topbar h1{font-size:30px}}"
+      js = "const form=document.getElementById('task-form');const input=document.getElementById('task-input');const list=document.getElementById('task-list');form.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;const item=document.createElement('li');const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';const text=document.createElement('span');text.textContent=value;label.append(check,text);const due=document.createElement('span');due.textContent='Just added';item.append(label,due);list.prepend(item);input.value='';});"
+    } else if (kind === 'portfolio') {
+      body = "<nav class='nav'><a class='brand' href='#top'>"+safeTitle+"</a><a href='#work'>Work</a><a href='#about'>About</a><a href='#contact'>Contact</a></nav><main id='top' class='hero'><span class='eyebrow'>INDEPENDENT CREATOR · SELECTED WORK</span><h1>Thoughtful work.<br><em>Made with purpose.</em></h1><p>"+safeSubtitle+"</p><a class='cta' href='#work'>Explore selected work ↗</a></main><section class='work-section' id='work'><div class='section-head'><div><span class='eyebrow'>A FEW HIGHLIGHTS</span><h2>Selected projects</h2></div><span class='quiet'>A small collection of recent work</span></div><div class='work-grid'><article><div class='work-art art-one'>01</div><h3>Digital experience</h3><p>A simple, useful experience built around people.</p></article><article><div class='work-art art-two'>02</div><h3>Brand direction</h3><p>A clear visual system with room to grow.</p></article><article><div class='work-art art-three'>03</div><h3>Product concept</h3><p>From early sketch to a working first version.</p></article></div></section><section class='about' id='about'><span class='eyebrow'>THE APPROACH</span><h2>Make it useful.<br>Make it memorable.</h2><p>Good work starts by understanding the problem, respecting the details and making every decision count.</p></section><footer id='contact'>Have a project in mind? <a href='mailto:hello@example.com'>Get in touch ↗</a></footer>"
+      css = ".nav{height:76px;max-width:1120px;margin:auto;padding:0 28px;display:flex;align-items:center;gap:28px;color:#aeb5c8;font-size:13px}.brand{margin-right:auto;color:#fff;font-weight:700;font-size:17px}.hero{max-width:1120px;margin:auto;padding:clamp(90px,13vw,150px) 28px 100px}.eyebrow{color:#a78bfa;font-size:10px;letter-spacing:2px;font-weight:700}.hero h1{font-size:clamp(48px,8vw,92px);letter-spacing:-.06em;line-height:.98;margin:24px 0}.hero h1 em{font-style:normal;color:#a78bfa}.hero p,.about p{max-width:620px;color:#aeb5c8;font-size:18px;line-height:1.8}.cta{display:inline-block;margin-top:25px;padding:14px 20px;border-radius:8px;background:#a78bfa;color:#171326;font-weight:700}.work-section,.about{max-width:1120px;margin:auto;padding:50px 28px 90px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px}.section-head h2,.about h2{font-size:34px;letter-spacing:-1.3px;margin:12px 0 24px}.quiet{font-size:12px;color:#8d97aa}.work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.work-grid article{background:#151b29;border:1px solid #2b3346;border-radius:13px;padding:12px}.work-art{height:170px;border-radius:8px;display:grid;place-items:center;font-size:34px;font-weight:700;color:#fff}.art-one{background:linear-gradient(135deg,#54428a,#25233e)}.art-two{background:linear-gradient(135deg,#246d79,#172b3b)}.art-three{background:linear-gradient(135deg,#8b5b42,#392a32)}.work-grid h3,.work-grid p{margin:13px 5px}.work-grid p{color:#9ba6ba;font-size:13px;line-height:1.6}.about{border-top:1px solid #283044}.about h2{font-size:clamp(34px,5vw,54px)}footer{padding:28px;text-align:center;border-top:1px solid #283044;color:#9ba6ba}footer a{color:#c1afff;margin-left:8px}@media(max-width:700px){.nav{padding:0 18px;gap:14px;font-size:11px}.work-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}}"
+    } else if (kind === 'ai') {
+      body = "<nav class='nav'><a class='brand' href='#'>"+safeTitle+"</a><span class='demo-tag'>LOCAL DEMO · NO AI CONNECTION</span></nav><main class='ai-main'><span class='eyebrow'>IDEA WORKSPACE</span><h1>Turn a rough idea<br><em>into a clear next step.</em></h1><p>"+safeSubtitle+"</p><section class='prompt-card'><label for='idea'>What are you working on?</label><textarea id='idea' rows='4' placeholder='Describe your idea in a few sentences...'></textarea><button id='outline-button' class='cta'>Create a simple outline</button><div id='outline' class='outline' aria-live='polite'>Your outline will appear here. This is a local demo, not a connected AI assistant.</div></section></main>"
+      css = ".nav{height:72px;max-width:1100px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:18px;font-weight:700}.demo-tag{font-size:9px;letter-spacing:1px;color:#d6bd8c;border:1px solid #65583c;border-radius:20px;padding:7px 10px}.ai-main{max-width:850px;margin:auto;padding:90px 24px}.eyebrow{font-size:10px;letter-spacing:2px;color:#a78bfa;font-weight:700}.ai-main h1{font-size:clamp(42px,7vw,76px);letter-spacing:-.06em;line-height:1.02;margin:20px 0}.ai-main h1 em{font-style:normal;color:#a78bfa}.ai-main>p{color:#aeb5c8;line-height:1.7;font-size:17px}.prompt-card{margin-top:35px;padding:22px;border:1px solid #30364a;border-radius:15px;background:#151a27}.prompt-card label{display:block;font-size:13px;font-weight:700;margin-bottom:12px}.prompt-card textarea{width:100%;resize:vertical;background:#0c111c;border:1px solid #30384e;border-radius:9px;color:#fff;padding:13px;line-height:1.6}.cta{margin-top:13px;border:0;background:#a78bfa;color:#171326;border-radius:8px;padding:12px 17px;font-weight:700}.outline{margin-top:18px;padding:15px;border-radius:9px;background:#0d1320;color:#aeb8ca;font-size:13px;line-height:1.7;white-space:pre-wrap;min-height:58px}@media(max-width:600px){.ai-main{padding:55px 17px}.prompt-card{padding:15px}}"
+      js = "const button=document.getElementById('outline-button');const field=document.getElementById('idea');const output=document.getElementById('outline');button.addEventListener('click',()=>{const idea=field.value.trim();if(!idea){output.textContent='Add a short description first.';return;}output.textContent='YOUR IDEA\n'+idea+'\n\nFIRST STEPS\n1. Identify the person this should help.\n2. Define the one task it must do well.\n3. Sketch the smallest useful first version.\n\nThis outline is generated locally from a fixed planning template. It is not an AI-generated answer.';});"
+    } else {
+      body = "<nav class='nav'><a class='brand' href='#top'>"+safeTitle+"</a><a href='#features'>Features</a><a href='#about'>About</a></nav><main class='hero' id='top'><span class='eyebrow'>A BETTER WAY FORWARD</span><h1>Bring your next<br><em>big idea to life.</em></h1><p>"+safeSubtitle+"</p><a class='cta' href='#features'>Explore the idea ↗</a></main><section class='features' id='features'><article><b>01</b><h2>Start with clarity</h2><p>Understand the problem and focus on what matters first.</p></article><article><b>02</b><h2>Build with purpose</h2><p>Create a useful experience, one thoughtful step at a time.</p></article><article><b>03</b><h2>Keep improving</h2><p>Learn from real feedback and make each release better.</p></article></section><section class='about' id='about'><span class='eyebrow'>THE NEXT STEP</span><h2>Make progress visible.</h2><p>Give your idea a clear direction, then turn that direction into something people can use.</p></section>"
+      css = ".nav{height:76px;max-width:1120px;margin:auto;padding:0 28px;display:flex;align-items:center;gap:28px;color:#aeb5c8;font-size:13px}.brand{margin-right:auto;color:#fff;font-weight:700;font-size:16px}.hero{max-width:1120px;margin:auto;padding:clamp(90px,14vw,160px) 28px 105px}.eyebrow{color:#a78bfa;font-size:10px;letter-spacing:2.5px;font-weight:700}.hero h1{max-width:850px;margin:22px 0;font-size:clamp(48px,8vw,92px);letter-spacing:-.06em;line-height:.98}.hero h1 em{font-style:normal;color:#a78bfa}.hero p,.about p{max-width:600px;color:#aeb5c8;font-size:18px;line-height:1.7}.cta{display:inline-block;margin-top:25px;padding:14px 20px;border-radius:8px;background:#a78bfa;color:#171326;font-weight:700}.features{max-width:1120px;margin:auto;padding:35px 28px 90px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.features article{padding:24px;border:1px solid #2b3346;border-radius:12px;background:#151b29}.features b{color:#a78bfa;font-size:11px}.features h2{font-size:18px;margin:24px 0 9px}.features p,.about p{color:#9ba6ba;font-size:13px;line-height:1.7}.about{max-width:1120px;margin:auto;padding:45px 28px 90px;border-top:1px solid #283044}.about h2{font-size:34px;margin:12px 0}@media(max-width:700px){.nav{padding:0 18px;gap:14px;font-size:11px}.features{grid-template-columns:1fr}.hero{padding-top:75px}}"
+    }
+
+    const html = "<!doctype html>\n<html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content='"+safeSubtitle+"'><title>"+safeTitle+"</title><link rel='stylesheet' href='styles.css'><script src='app.js' defer></script></head><body>"+body+"</body></html>"
+    return { 'index.html': html, 'styles.css': "*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;font-family:Inter,system-ui,sans-serif;color:#f4f2ff;background:#0b0f18}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}button,a{cursor:pointer}"+css, 'app.js': js, 'README.md': "# "+title+"\n\n"+subtitle+"\n\nCreated with Project Forge.\n\nTemplate: "+kind+"\n\nEdit index.html and styles.css to customise this project. The interactive dashboard and idea planner templates use local demo behaviour only.\n" }
   }
 
   function createProject() {
