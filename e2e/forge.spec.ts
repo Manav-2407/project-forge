@@ -202,6 +202,7 @@ test('dashboard template has working task interactions and visual edits preserve
 test('compiles the starter TSX source and exports transpiled JavaScript', async ({ page }) => {
   await createProject(page, 'E2E Compiler')
   await page.getByRole('button', { name: 'Code studio', exact: true }).click()
+  await page.locator('.advanced-build-tools > summary').click()
   await page.getByRole('button', { name: 'New file', exact: true }).click()
   await page.getByLabel('File path').fill('src/pages/HomePage.tsx')
   await page.getByRole('button', { name: 'Add file', exact: true }).click()
@@ -245,6 +246,7 @@ createRoot(document.getElementById('root')!).render(<App />)`)
   await page.getByRole('button', { name: 'Add file', exact: true }).click()
   await page.getByLabel('Edit src/answer.ts').fill('export const answer: number = 42')
 
+  await page.locator('.advanced-build-tools > summary').click()
   await page.getByRole('button', { name: 'Bundle project', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Bundle generated', { timeout: 30000 })
   await page.getByRole('button', { name: 'Live preview', exact: true }).click()
