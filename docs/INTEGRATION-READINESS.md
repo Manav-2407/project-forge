@@ -39,7 +39,7 @@ Official references:
 
 ## Current status
 
-- React 18 TSX/JSX preview: implemented on the development branch; CI verification required.
+- React 18 TSX/JSX preview: implemented on the development branch; latest GitHub Actions run #221 passed on the current feature-branch head.
 - Genuine AI model: not connected; provider compliance and an eligible server-side account owner are prerequisites.
 - Cloud accounts and cross-device sync: not connected; adult ownership, consent and a separate backend project are prerequisites.
 - No external account, project, billing setup, secret or public deployment has been created by this work.
