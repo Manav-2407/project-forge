@@ -397,6 +397,7 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
           <div className="editor-footer"><span><Save size={13} /> {notice}</span><span>UTF-8 <i /> LF</span></div>
         </section>
       </div>
+      <details className="advanced-build-tools"><summary><span><strong>Advanced build tools</strong><small>Optional · transpile TypeScript and bundle supported React projects</small></span><span className="advanced-chevron">+</span></summary>
       <section className="version-history" aria-label="Framework compilation">
         <div className="version-history-heading"><div><FileCode2 size={15} /><strong>SOURCE TRANSPILER</strong><span>TypeScript / TSX / JSX syntax</span></div><div className="preview-toolbar-actions"><button className="secondary-button" onClick={compileProject} disabled={isCompiling}>{isCompiling ? 'Transpiling…' : 'Transpile source'}</button><button className="primary-button" onClick={exportBuild} disabled={!buildResult?.ok}><Download size={13} /> Export build</button></div></div>
         <p className="version-history-note">This standalone action converts TypeScript and JSX syntax into JavaScript. It does not type-check, resolve packages or bundle dependencies; use Browser Bundler below for supported local imports and React 18 preview.</p>
@@ -407,6 +408,7 @@ export default function CodeStudio({ projectId, projectName }: { projectId: stri
         <p className="version-history-note">Bundles .ts, .tsx, .js and .jsx entry files with supported relative .ts, .tsx, .js, .jsx, .json and .css imports. React 18 apps can render with hooks inside the isolated Live Preview. Maximum 100 files / 2 MB; no network or arbitrary npm package resolution.</p>
         {bundleResult && <div className="version-history-list" role="status"><article className="version-history-item"><div><strong>{bundleResult.ok ? 'Bundle generated' : 'Bundle needs fixes'}</strong><small>{bundleResult.outputs.length} output file(s) · esbuild {bundleResult.version}</small></div><span>{bundleResult.diagnostics.length} diagnostic(s)</span></article>{bundleResult.outputs.map(output => <article className="version-history-item" key={output.path}><div><strong>{output.path}</strong><small>{output.content.length.toLocaleString()} characters</small></div><button className="secondary-button" onClick={() => downloadText(output.path, output.content, output.path.endsWith('.css') ? 'text/css' : 'text/javascript')}><Download size={13} /> Download</button></article>)}{bundleResult.diagnostics.slice(0, 8).map((diagnostic, index) => <article className="version-history-item" key={`bundle-${index}`}><div><strong>{diagnostic.file || 'Build diagnostic'}{diagnostic.line ? `:${diagnostic.line}` : ''}</strong><small>{diagnostic.text}</small></div></article>)}</div>}
       </section>
+      </details>
       <div className="code-bottom-actions">
         <p><strong>Local workspace:</strong> edits persist in this browser. The standalone transpiler does not type-check. Browser Bundler supports local imports and React 18 preview, but not arbitrary npm packages or a full Vite/Next.js production build pipeline.</p>
         <div>
