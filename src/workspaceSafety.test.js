@@ -123,3 +123,16 @@ test('validates raw project file maps before local restore', async () => {
   assert.match(validateProjectFiles({ '../outside.html': 'x' }).error, /unsafe file path/)
   assert.match(validateProjectFiles({ 'Page.tsx': 'a', 'page.tsx': 'b' }).error, /duplicate file paths/)
 })
+
+
+test('accepts valid saved browser bundles and rejects unsafe output paths', () => {
+  const bundle = {
+    version: 1,
+    sourceFingerprint: '0123456789abcdef',
+    outputs: [{ path: 'forge-bundle.js', content: 'document.body.textContent = "ok"' }],
+  }
+  const valid = validBackup({ storage: { 'forge-browser-bundle-v1:project_1': JSON.stringify(bundle) } })
+  assert.equal(validateWorkspaceBackup(valid).ok, true)
+  const invalid = validBackup({ storage: { 'forge-browser-bundle-v1:project_1': JSON.stringify({ ...bundle, outputs: [{ path: '../escape.js', content: 'x' }] }) } })
+  assert.match(validateWorkspaceBackup(invalid).error, /invalid output file/)
+})
