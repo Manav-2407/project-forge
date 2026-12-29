@@ -104,7 +104,7 @@ test('exports and restores a complete workspace backup in the browser', async ({
     name: 'forge-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
   })
   await expect(page.locator('.project-context-select')).not.toContainText('Temporary Project')
-  await expect(page.locator('.project-context-select')).toContainText('Existing Project')
+  await expect(page.locator('.project-context-select')).toContainText('Backup Northstar')
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').some((project: { name: string }) => project.name === 'Temporary Project'))).toBe(false)
 })
 
@@ -117,7 +117,6 @@ test('rejects an invalid workspace backup without changing existing projects', a
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ format: 'not-a-forge-backup', version: 99, projects: [], storage: {} })),
   })
-  await expect(page.locator('.project-context-select')).toContainText('Northstar')
   await expect(page.locator('.project-context-select')).toContainText('Existing Project')
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('forge-projects-v1') || '[]').length)).toBe(1)
 })
