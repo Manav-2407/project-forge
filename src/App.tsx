@@ -95,6 +95,8 @@ function App() {
   const [selectedProjectId, setSelectedProjectId] = useState(() => projects[0]?.id ?? '')
   const [mobileNav, setMobileNav] = useState(false)
   const [prompt, setPrompt] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  const forgeAiEndpoint = (import.meta.env.VITE_FORGE_AI_ENDPOINT || '').trim()
   const [messages, setMessages] = useState<{ role: 'assistant' | 'user'; text: string }[]>([
     { role: 'assistant', text: "Welcome to Forge. Tell me what you want to build, who it is for, and what success looks like. I'll help you turn that into a clear plan." },
   ])
@@ -260,9 +262,35 @@ function App() {
     }
   }
 
-  function sendPrompt() {
+  async function sendPrompt() {
     const idea = prompt.trim()
-    if (!idea) return
+    if (!idea || isSending) return
+    if (!forgeAiEndpoint) { sendLocalPrompt(idea); return }
+
+    const history = [...messages.slice(-10), { role: 'user' as const, text: idea }].map(message => ({ role: message.role, content: message.text }))
+    setMessages(current => [...current, { role: 'user', text: idea }])
+    setPrompt('')
+    setIsSending(true)
+    try {
+      const response = await fetch(forgeAiEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+      })
+      const data: unknown = await response.json()
+      if (!response.ok || !data || typeof data !== 'object' || !('reply' in data) || typeof data.reply !== 'string') {
+        const message = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string' ? data.error : 'The AI service could not complete that request.'
+        throw new Error(message)
+      }
+      setMessages(current => [...current, { role: 'assistant', text: data.reply }])
+    } catch (error) {
+      setMessages(current => [...current, { role: 'assistant', text: error instanceof Error ? `I could not reach the AI service. ${error.message}` : 'I could not reach the AI service. Please try again.' }])
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  function sendLocalPrompt(idea: string) {
     const addReply = (text: string) => {
       setMessages(current => [...current, { role: 'user', text: idea }, { role: 'assistant', text }])
       setPrompt('')
@@ -415,7 +443,7 @@ function App() {
             </div>
           </section>}
 
-          {active === 'Idea planner' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> LOCAL IDEA PLANNER</div><h1>Idea <span>planner.</span></h1><p>Shape the idea. Define the first useful version. Build with purpose.</p></div><div className="assistant-layout"><div className="chat-panel"><div className="chat-header"><div className="assistant-avatar"><Sparkles size={18} /></div><div><strong>Forge idea planner</strong><small><span className="status-dot" /> Local planning mode</small></div><span className="chat-model">LOCAL PLANNER</span></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>{message.role === 'assistant' && <div className="message-avatar"><Sparkles size={14} /></div>}<div className="message-bubble">{message.text}</div></div>)}</div><div className="chat-input-wrap"><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt() } }} placeholder="Describe what you want to create..." rows={2} /><div className="chat-input-bottom"><span>Enter to send · Shift + Enter for a new line</span><button onClick={sendPrompt} disabled={!prompt.trim()} aria-label="Send message"><ArrowUpRight size={17} /></button></div></div><p className="prototype-note"><ShieldCheck size={13} /> Local planning helper. No AI API call or external service is connected.</p></div><aside className="plan-panel"><div className="plan-panel-icon"><Activity size={19} /></div><h3>Build with clarity.</h3><p>A strong project begins with a clear problem. Use these prompts to shape your thinking.</p><div className="prompt-suggestions">{['Who is this for, and what do they need?','What is the one thing it must do brilliantly?','What would a useful first version include?'].map(item => <button key={item} onClick={() => setPrompt(item)}>{item}<ArrowUpRight size={14} /></button>)}</div></aside></div></section>}
+          {active === 'Idea planner' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> LOCAL IDEA PLANNER</div><h1>Idea <span>planner.</span></h1><p>Shape the idea. Define the first useful version. Build with purpose.</p></div><div className="assistant-layout"><div className="chat-panel"><div className="chat-header"><div className="assistant-avatar"><Sparkles size={18} /></div><div><strong>{forgeAiEndpoint ? "Forge AI assistant" : "Forge idea planner"}</strong><small><span className="status-dot" /> {forgeAiEndpoint ? "Connected AI mode" : "Local planning mode"}</small></div><span className="chat-model">{forgeAiEndpoint ? "LIVE AI" : "LOCAL PLANNER"}</span></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>{message.role === 'assistant' && <div className="message-avatar"><Sparkles size={14} /></div>}<div className="message-bubble">{message.text}</div></div>)}</div><div className="chat-input-wrap"><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendPrompt() } }} placeholder={forgeAiEndpoint ? "Ask Forge anything..." : "Describe what you want to create..."} rows={2} disabled={isSending} /><div className="chat-input-bottom"><span>{isSending ? "Forge is thinking…" : "Enter to send · Shift + Enter for a new line"}</span><button onClick={() => void sendPrompt()} disabled={!prompt.trim() || isSending} aria-label="Send message"><ArrowUpRight size={17} /></button></div></div><p className="prototype-note"><ShieldCheck size={13} /> {forgeAiEndpoint ? "AI can make mistakes. Avoid sharing sensitive personal information. Messages are checked with safety filters." : "Local planning helper only. Live AI will activate after the secure server endpoint is configured."}</p></div><aside className="plan-panel"><div className="plan-panel-icon"><Activity size={19} /></div><h3>Build with clarity.</h3><p>A strong project begins with a clear problem. Use these prompts to shape your thinking.</p><div className="prompt-suggestions">{['Who is this for, and what do they need?','What is the one thing it must do brilliantly?','What would a useful first version include?'].map(item => <button key={item} onClick={() => setPrompt(item)}>{item}<ArrowUpRight size={14} /></button>)}</div></aside></div></section>}
 
           {active === 'New project' && <section className="tool-page"><div className="page-heading"><div className="eyebrow"><span className="eyebrow-line" /> START SOMETHING NEW</div><h1>New <span>project.</span></h1><p>Give your idea a name. The rest can evolve as you build.</p></div><div className="form-card"><label>Project name<input value={projectName} maxLength={120} onChange={e => setProjectName(e.target.value)} placeholder="e.g. My next big idea" /></label><label>What are you making?<textarea value={projectIdea} maxLength={1000} onChange={e => setProjectIdea(e.target.value)} placeholder="A short description of your app or website..." rows={4} /></label><button className="primary-button" onClick={createProject} disabled={!projectName.trim()}>Create workspace <ArrowRight size={16} /></button><p className="prototype-note"><ShieldCheck size={13} /> Saved in this browser on this device. Not synced to the cloud.</p></div></section>}
 
