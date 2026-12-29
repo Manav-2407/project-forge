@@ -223,4 +223,4 @@ createRoot(document.getElementById('root')!).render(<App />)`)
   await page.getByRole('button', { name: 'Live preview', exact: true }).click()
   await expect(page.getByText('Build out of date')).toBeVisible()
   await expect(frame.getByRole('button', { name: '43' })).toHaveCount(0)
-})\n
+})
