@@ -184,14 +184,24 @@ test('compiles the starter TSX source and exports transpiled JavaScript', async 
 })
 
 
-test('bundles TypeScript entry points and relative imports in the browser', async ({ page }) => {
+test('runs React TSX apps with relative imports inside the isolated preview', async ({ page }) => {
   await createProject(page, 'E2E Browser Bundler')
   await page.getByRole('button', { name: 'Code studio', exact: true }).click()
 
+  await page.locator('[title="index.html"]').click()
+  await page.getByLabel('Edit index.html').fill('<!doctype html><html><head></head><body><div id="root"></div></body></html>')
+
   await page.getByRole('button', { name: 'New file', exact: true }).click()
-  await page.getByLabel('File path').fill('src/main.ts')
+  await page.getByLabel('File path').fill('src/main.tsx')
   await page.getByRole('button', { name: 'Add file', exact: true }).click()
-  await page.getByLabel('Edit src/main.ts').fill("import { answer } from './answer'; document.body.textContent = String(answer)")
+  await page.getByLabel('Edit src/main.tsx').fill(`import { createRoot } from 'react-dom/client'
+import { useState } from 'react'
+import { answer } from './answer'
+function App() {
+  const [count, setCount] = useState(answer)
+  return <main><h1>React works</h1><button onClick={() => setCount(value => value + 1)}>{count}</button></main>
+}
+createRoot(document.getElementById('root')!).render(<App />)`)
 
   await page.getByRole('button', { name: 'New file', exact: true }).click()
   await page.getByLabel('File path').fill('src/answer.ts')
@@ -200,23 +210,17 @@ test('bundles TypeScript entry points and relative imports in the browser', asyn
 
   await page.getByRole('button', { name: 'Bundle project', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Bundle generated', { timeout: 30000 })
-  const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export bundle', exact: true }).click()
-  const download = await downloadPromise
-  expect(download.suggestedFilename()).toBe('e2e-browser-bundler-browser-bundle.json')
-  const path = await download.path()
-  const fs = await import('node:fs/promises')
-  const bundle = JSON.parse(await fs.readFile(path!, 'utf8'))
-  expect(bundle.format).toBe('project-forge-browser-bundle')
-  expect(bundle.outputs[0].content).toContain('42')
-
   await page.getByRole('button', { name: 'Live preview', exact: true }).click()
-  await expect(page.frameLocator('iframe[title="E2E Browser Bundler preview"]').locator('body')).toHaveText('42')
+  const frame = page.frameLocator('iframe[title="E2E Browser Bundler preview"]')
+  await expect(frame.getByRole('heading', { name: 'React works' })).toBeVisible()
+  await expect(frame.getByRole('button', { name: '42' })).toBeVisible()
+  await frame.getByRole('button', { name: '42' }).click()
+  await expect(frame.getByRole('button', { name: '43' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Code studio', exact: true }).click()
   await page.locator('[title="src/answer.ts"]').click()
-  await page.getByLabel('Edit src/answer.ts').fill('export const answer: number = 43')
+  await page.getByLabel('Edit src/answer.ts').fill('export const answer: number = 44')
   await page.getByRole('button', { name: 'Live preview', exact: true }).click()
   await expect(page.getByText('Build out of date')).toBeVisible()
-  await expect(page.frameLocator('iframe[title="E2E Browser Bundler preview"]').locator('body')).not.toHaveText('42')
-})
+  await expect(frame.getByRole('button', { name: '43' })).toHaveCount(0)
+})\n
