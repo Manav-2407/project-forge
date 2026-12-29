@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { makePreviewDocument } from './previewBuilder.js'
 import { Eye, Monitor, Smartphone, Sparkles } from 'lucide-react'
 
 type Props = { projectId: string; projectName: string; allowCode: boolean; onOpenPreview: () => void; onOpenCode: () => void }
@@ -17,14 +18,12 @@ function renderPage(settings: PageSettings) {
 export default function VisualEditor({ projectId, projectName, allowCode, onOpenPreview, onOpenCode }: Props) {
   const [settings, setSettings] = useState<PageSettings>(() => { try { const saved = localStorage.getItem(`forge-visual-settings-v1:${projectId}`); return saved ? { ...defaults, ...JSON.parse(saved) } : defaults } catch { return defaults } })
   const [initialFiles] = useState(() => { try { const raw = localStorage.getItem(`forge-project-files-v1:${projectId}`); return raw ? JSON.parse(raw) as Record<string, string> : {} } catch { return {} } })
-  const initialDocument = initialFiles['index.html'] || ''
-  const initialStyles = initialFiles['styles.css'] || initialFiles['src/styles.css'] || ''
+  const initialPreview = useMemo(() => makePreviewDocument(initialFiles), [initialFiles])
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [saved, setSaved] = useState(true)
   const [hasEdited, setHasEdited] = useState(false)
   useEffect(() => { if (!hasEdited) return; try { localStorage.setItem(`forge-visual-settings-v1:${projectId}`, JSON.stringify(settings)); const filesKey = `forge-project-files-v1:${projectId}`; const raw = localStorage.getItem(filesKey); const files = raw ? JSON.parse(raw) as Record<string,string> : {}; files['index.html'] = renderPage(settings); localStorage.setItem(filesKey, JSON.stringify(files)); setSaved(true) } catch { setSaved(false) } }, [projectId, settings, hasEdited])
   function update<K extends keyof PageSettings>(key: K, value: PageSettings[K]) { setHasEdited(true); setSettings(current => ({ ...current, [key]: value })) }
-  const initialPreview = initialStyles ? initialDocument.replace('<link rel="stylesheet" href="styles.css" />', '').replace('</head>', '<style>' + initialStyles.replaceAll('</style', '<\\/style') + '</style></head>') : initialDocument
   const srcDoc = hasEdited ? renderPage(settings) : initialPreview || renderPage(settings)
   return <div className="visual-editor">
     <div className="visual-editor-top"><div><span className="status-dot"/><strong>{projectName}</strong><small>{saved ? 'Saved to this browser' : 'Could not save locally'}</small></div><div className="visual-actions"><button className={device === 'desktop' ? 'selected' : ''} onClick={() => setDevice('desktop')} aria-label="Desktop canvas"><Monitor size={15}/></button><button className={device === 'mobile' ? 'selected' : ''} onClick={() => setDevice('mobile')} aria-label="Mobile canvas"><Smartphone size={15}/></button>{allowCode && <button className="secondary-button" onClick={onOpenCode}>Edit code</button>}<button className="primary-button" onClick={onOpenPreview}><Eye size={14}/> Open preview</button></div></div>
