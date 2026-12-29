@@ -3,7 +3,6 @@ import { Monitor, RefreshCw, Smartphone } from 'lucide-react'
 import { makePreviewDocument } from './previewBuilder.js'
 import { fingerprintProjectFiles } from './browserBundlerCore.js'
 import reactRuntime from 'virtual:forge-react-runtime/react'
-import reactJsxRuntime from 'virtual:forge-react-runtime/jsx'
 import reactDomRuntime from 'virtual:forge-react-runtime/dom'
 
 type ProjectFiles = Record<string, string>
@@ -47,7 +46,7 @@ export default function ProjectPreview({ projectId, projectName }: { projectId: 
   const bundleMatches = Boolean(savedBundle && savedBundle.sourceFingerprint === fingerprintProjectFiles(files))
   const bundledOutputs = bundleMatches ? savedBundle?.outputs ?? [] : []
   const usesReact = bundledOutputs.some(output => output.path.endsWith('.js') && output.content.includes('globalThis.React'))
-  const runtimeScripts = usesReact ? [reactRuntime, reactJsxRuntime, reactDomRuntime] : []
+  const runtimeScripts = usesReact ? [reactRuntime, reactDomRuntime] : []
   const srcDoc = useMemo(() => makePreviewDocument(files, bundledOutputs, runtimeScripts), [files, bundledOutputs, usesReact])
   const hasEntry = Boolean(files['index.html']?.trim())
   const hasBundle = bundledOutputs.some(output => output.path.endsWith('.js'))
