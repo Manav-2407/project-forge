@@ -2,7 +2,7 @@ const EMPTY_PREVIEW = '<!doctype html><html><head><meta charset="UTF-8"><meta na
 function escapeStyle(content) { return content.replace(/<\/style/gi, '<\\/style') }
 function escapeScript(content) { return content.replace(/<\/script/gi, '<\\/script') }
 function localPath(value) { const path = value.trim().replace(/^\.\//, '').replace(/^\/+/, ''); if (!path || path.startsWith('../') || path.includes('://') || path.startsWith('data:') || path.startsWith('#')) return null; return path }
-export function makePreviewDocument(files) {
+export function makePreviewDocument(files, bundledOutputs = []) {
   const html = files['index.html']
   if (typeof html !== 'string' || !html.trim()) return EMPTY_PREVIEW
   let document = html
