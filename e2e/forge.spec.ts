@@ -54,6 +54,7 @@ test('rejects unsafe file paths and supports the create-project shortcut', async
   await expect(page.locator('.create-modal')).toBeVisible()
   await page.locator('.create-modal').getByRole('button', { name: 'Cancel' }).click()
 
+  await createProject(page, 'E2E Unsafe')
   await page.getByRole('button', { name: 'Code studio', exact: true }).click()
   await page.getByRole('button', { name: 'New file' }).click()
   await page.getByLabel('File path').fill('../escape.js')
@@ -80,7 +81,7 @@ test('keeps each project editor state separate when switching projects', async (
 })
 
 test('exports and restores a complete workspace backup in the browser', async ({ page }) => {
-  await page.goto('/')
+  await createProject(page, 'Backup Northstar')
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: /Export workspace backup/ }).click()
@@ -91,7 +92,7 @@ test('exports and restores a complete workspace backup in the browser', async ({
   const fs = await import('node:fs/promises')
   const backup = JSON.parse(await fs.readFile(backupPath!, 'utf8'))
   expect(backup.format).toBe('project-forge-workspace-backup')
-  expect(backup.projects.map((project: { name: string }) => project.name)).toContain('Northstar')
+  expect(backup.projects.map((project: { name: string }) => project.name)).toContain('Backup Northstar')
   page.on('dialog', dialog => dialog.accept())
   await page.locator('.create-button').click()
   const modal = page.locator('.create-modal')
@@ -108,7 +109,7 @@ test('exports and restores a complete workspace backup in the browser', async ({
 })
 
 test('rejects an invalid workspace backup without changing existing projects', async ({ page }) => {
-  await page.goto('/')
+  await createProject(page, 'Existing Project')
   page.on('dialog', dialog => dialog.accept())
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.locator('.settings-import input').setInputFiles({
@@ -122,7 +123,7 @@ test('rejects an invalid workspace backup without changing existing projects', a
 })
 
 test('previews linked local CSS and JavaScript without network access', async ({ page }) => {
-  await page.goto('/')
+  await createProject(page, 'E2E Local Preview')
   await page.evaluate(() => {
     const projectId = (document.querySelector('.project-context-select') as HTMLSelectElement).value
     const files = {
@@ -141,7 +142,7 @@ test('previews linked local CSS and JavaScript without network access', async ({
 })
 
 test('exports a standalone website with its local CSS and JavaScript bundled', async ({ page }) => {
-  await page.goto('/')
+  await createProject(page, 'E2E Export')
   await page.evaluate(() => {
     const projectId = (document.querySelector('.project-context-select') as HTMLSelectElement).value
     localStorage.setItem(`forge-project-files-v1:${projectId}`, JSON.stringify({
@@ -150,7 +151,7 @@ test('exports a standalone website with its local CSS and JavaScript bundled', a
       'app.js': 'window.exportedApp = true',
     }))
   })
-  await page.getByRole('button', { name: 'Publish studio', exact: true }).click()
+  await page.getByRole('button', { name: 'Export website', exact: true }).click()
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: /Download HTML/ }).click()
   const download = await downloadPromise
@@ -163,7 +164,7 @@ test('exports a standalone website with its local CSS and JavaScript bundled', a
 })
 
 test('recovers safely when saved publish checklist data is malformed', async ({ page }) => {
-  await page.goto('/')
+  await createProject(page, 'E2E Safe Export')
   await page.evaluate(() => {
     const projectId = (document.querySelector('.project-context-select') as HTMLSelectElement).value
     localStorage.setItem(`forge-publish-checks-v1:${projectId}`, '{"unexpected":true}')
@@ -173,7 +174,7 @@ test('recovers safely when saved publish checklist data is malformed', async ({ 
   })
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
-  await page.getByRole('button', { name: 'Publish studio', exact: true }).click()
+  await page.getByRole('button', { name: 'Export website', exact: true }).click()
   await expect(page.getByText('0 of 6 checks complete')).toBeVisible()
   await expect(page.getByRole('button', { name: /Download HTML/ })).toBeEnabled()
   expect(pageErrors).toEqual([])
